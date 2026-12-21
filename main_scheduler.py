@@ -107,7 +107,7 @@ def _list_scenario_jsons(output_dir: Path) -> list[Path]:
             rel = p.relative_to(output_dir)
         except Exception:
             rel = p
-        if "schedules" in rel.parts:
+        if "schedules" in rel.parts or "train_instances" in rel.parts:
             continue
         candidates.append(p)
 
@@ -597,9 +597,9 @@ def run_benchmark(
 
         # The trained models are automatically included in the subsequent benchmarking test phase
         if rl_do_test:
-            for mp in trained_models:
-                if mp not in test_model_paths:
-                    test_model_paths.append(mp)
+            test_model_paths = trained_models
+        elif all(spec["class_id"] == 4 for spec in algo_specs):
+            return
 
     # =========================================================
     # Phase 2: Scenario loading and algorithm evaluation
@@ -699,6 +699,8 @@ def run_benchmark(
                         other_jobs.append(job)
 
             elif class_id == 2:
+                cfg_overrides = dict(cfg_overrides)
+                cfg_overrides.setdefault("seed", (_stable_seed(f"{scenario_name}|{algo_name}") + seed_offset) & 0x7FFFFFFF)
                 other_jobs.append(
                     {
                         "scenario_json": str(scenario_json), "scenario_name": scenario_name,
@@ -809,7 +811,7 @@ if __name__ == "__main__":
         parser.add_argument("--alns_time_limit", type=float, default=None,
                             help="Optional ALNS search-time limit in seconds (excludes engine initialisation).")
         parser.add_argument("--seed_offset", type=int, default=0,
-                            help="Offset scenario-derived seeds for class 1/3; nonzero runs use separate output folders.")
+                            help="Offset scenario-derived seeds for classes 1, 2 and 3; nonzero runs use separate output folders.")
         parser.add_argument("--scenario_dir", type=Path, default=SCENARIO_DIR,
                             help="Directory containing Scenario_*.json files (searched recursively).")
         parser.add_argument("--schedule_dir", type=Path, default=SCHEDULE_DIR,
