@@ -85,40 +85,42 @@ def _save_checkpoint(path: Path, agent: 'PPOAgent', run_cfg: 'PPORunConfig', ppo
         "policy_state": agent.policy.state_dict(),
         "opt_state": agent.opt.state_dict(),
         "episode": int(episode),
-        "run_cfg": run_cfg.__dict__,
+        "run_cfg": asdict(run_cfg),
         "ppo_cfg": ppo_cfg.__dict__,
         "timestamp": time.time(),
         "rng_python": random.getstate(),
-        "rng_numpy": np.random.get_state(),
+        "rng_numpy": tuple(x.tolist() if isinstance(x, np.ndarray) else x for x in np.random.get_state()),
         "rng_torch": torch.random.get_rng_state(),
         "rng_torch_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
     }
     if resolve_weather_config(run_cfg.training_weather_config).enabled:
         ckpt["training_weather_schema"] = WEATHER_MASK_SCHEMA
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(ckpt, str(path))
+    from tempfile import NamedTemporaryFile
+    tmp = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+            tmp = Path(stream.name)
+            torch.save(ckpt, stream)
+        tmp.replace(path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 
 def _try_load_checkpoint(path: Path, agent: 'PPOAgent') -> dict | None:
     """Return the checkpoint dict. If it is the old state_dict format, return {'legacy': True}."""
-    try:
-        import torch
-        obj = torch.load(str(path), map_location=agent.device)
-        if isinstance(obj, dict) and "policy_state" in obj:
-            agent.policy.load_state_dict(obj["policy_state"])
-            if "opt_state" in obj and isinstance(obj["opt_state"], dict):
-                try:
-                    agent.opt.load_state_dict(obj["opt_state"])
-                except Exception:
-                    pass
-            return obj
-        # Compatible with old format: only state_dict
-        if isinstance(obj, dict):
-            agent.policy.load_state_dict(obj)
-            return {"legacy": True, "episode": 0}
-        return None
-    except Exception:
-        return None
+    import torch
+    obj = torch.load(str(path), map_location="cpu")
+    if not isinstance(obj, dict):
+        raise ValueError(f"Invalid PPO checkpoint: {path}")
+    if "policy_state" not in obj:
+        agent.policy.load_state_dict(obj)
+        return {"legacy": True, "episode": 0}
+    agent.policy.load_state_dict(obj["policy_state"])
+    if "opt_state" in obj:
+        agent.opt.load_state_dict(obj["opt_state"])
+    return obj
 
 
 from schedulers.rl_env import RLSchedulingEnv
@@ -203,7 +205,18 @@ class PPOLearningScheduler:
                 torch.set_float32_matmul_precision("high")
             except Exception:
                 pass
+        if self.run_cfg.rollout_steps < 1 or self.run_cfg.episodes < 1:
+            raise ValueError("rollout_steps and episodes must be positive")
+        seed = int(self.run_cfg.seed)
+        random.seed(seed)
+        np.random.seed(seed % (2**32))
+        torch.manual_seed(seed)
         output_dir = (base_dir / "output").resolve()
+        if (output_dir / "train_instances").is_dir():
+            output_dir = output_dir / "train_instances"
+        else:
+            print("[PPO] Using the original scenario library. For a separate training set, "
+                  "place training JSONs in output/train_instances.", flush=True)
         scenario_paths = scan_scenario_jsons(output_dir)
         if not scenario_paths:
             raise FileNotFoundError(f"No scenario JSONs available for training found in {output_dir} (schedules excluded)")
@@ -255,6 +268,12 @@ class PPOLearningScheduler:
                         and ck.get("training_weather_schema") != WEATHER_MASK_SCHEMA):
                     raise ValueError("Training weather semantics differ from the checkpoint; use a new model path")
                 start_episode = int(ck.get("episode", 0))
+                if "rng_python" in ck:
+                    random.setstate(ck["rng_python"])
+                    np.random.set_state(ck["rng_numpy"])
+                    torch.random.set_rng_state(ck["rng_torch"])
+                    if torch.cuda.is_available() and ck.get("rng_torch_cuda") is not None:
+                        torch.cuda.set_rng_state_all(ck["rng_torch_cuda"])
                 print(f"[PPO][RESUME] loaded {model_path.name}, start_episode={start_episode}", flush=True)
         # Write or update meta for easier manual inspection
         try:
@@ -273,7 +292,6 @@ class PPOLearningScheduler:
 
 
         # Training loop
-        rng = random.Random(int(self.run_cfg.seed))
         t_train_start = time.time()
 
         # ===== Newly added: episode return records =====
@@ -283,8 +301,14 @@ class PPOLearningScheduler:
         log_name = (model_path.stem + "_returns.csv") if train_weather.enabled else "ppo_train_returns.csv"
         log_path = (base_dir / "output" / "models" / log_name).resolve()
         log_path.parent.mkdir(parents=True, exist_ok=True)
+        history = []
+        if start_episode and log_path.is_file():
+            history = [line for line in log_path.read_text(encoding="utf-8").splitlines()[1:]
+                       if line.split(",")[0].isdigit() and int(line.split(",")[0]) <= start_episode]
         with open(log_path, "w", encoding="utf-8") as f:
             f.write("episode,return,length,elapsed_sec\n")
+            for line in history:
+                f.write(line + "\n")
 
         # During training, each reset generates a temporary sub-scenario JSON,
         # satisfying the user's random sampling requirement
@@ -302,14 +326,14 @@ class PPOLearningScheduler:
             N = int(getattr(self.run_cfg, "resample_every_episodes", 1) or 1)
             if N < 1:
                 N = 1
-            if cached_problem is None or (ep % N == 0):
+            if cached_problem is None or ep // N != cached_sampled_at_episode // N:
+                rng = random.Random(f"{self.run_cfg.seed}:{ep // N}")
                 base_json = Path(rng.choice(scenario_paths))
                 sampled = build_temp_training_scenario(base_json, out_dir=tmp_dir, rng=rng)
-                p = self._load_training_problem(sampled.tmp_json)
                 try:
+                    p = self._load_training_problem(sampled.tmp_json)
+                finally:
                     sampled.tmp_json.unlink(missing_ok=True)
-                except Exception:
-                    pass
                 cached_problem = p
                 if p.weather_metadata:
                     wm = p.weather_metadata
@@ -335,14 +359,12 @@ class PPOLearningScheduler:
                 return p, sampled
 
         episode = start_episode
-        cloud_episode_started = False
+        episode_started = False
         while episode < self.run_cfg.episodes:
             # rollout buffer
             states, masks, actions, rewards, dones, logps, values = [], [], [], [], [], [], []
-
-            # Cloud losses are settled at episode end, including episodes that
-            # span several PPO rollout buffers.
-            if not (train_weather.enabled and cloud_episode_started):
+            # An episode may span several rollout buffers, with or without clouds.
+            if not episode_started:
                 ep_return = 0.0
                 ep_len = 0
                 p, sampled = _get_problem_for_episode(episode)
@@ -355,9 +377,10 @@ class PPOLearningScheduler:
                     reward_scale=self.run_cfg.reward_scale,
                     agility_profile=getattr(sampled, "agility_profile", self.run_cfg.agility_profile),
                     non_agile_transition_s=self.run_cfg.non_agile_transition_s,
+                    seed=self.run_cfg.seed + episode,
                 )
                 obs = env.reset(p)
-                cloud_episode_started = True
+                episode_started = True
 
 
 
@@ -394,16 +417,9 @@ class PPOLearningScheduler:
                         f.write(f"{episode},{ep_return:.6f},{ep_len},{elapsed:.3f}\n")
 
                     # ===== Checkpoint saving: save every save_every_episodes episodes =====
-                    se = int(getattr(self.run_cfg, "save_every_episodes", 0) or 0)
-                    if se > 0 and (episode % se == 0):
-                        try:
-                            _save_checkpoint(model_path, agent, self.run_cfg, ppo_cfg, episode)
-                            print(f"[PPO][CKPT] saved ep={episode} -> {model_path.name}", flush=True)
-                        except Exception as _e:
-                            print(f"[PPO][CKPT][WARN] save failed: {_e}", flush=True)
-                    ep_return = 0.0
-                    ep_len = 0
-                    if episode >= self.run_cfg.episodes:
+                    episode_started = False
+                    period = self.run_cfg.save_every_episodes
+                    if episode >= self.run_cfg.episodes or (period > 0 and episode % period == 0):
                         break
                     # Start a new episode following the resample_every_episodes reuse rule
                     p, sampled = _get_problem_for_episode(episode)
@@ -416,8 +432,11 @@ class PPOLearningScheduler:
                         reward_scale=self.run_cfg.reward_scale,
                         agility_profile=getattr(sampled, "agility_profile", self.run_cfg.agility_profile),
                         non_agile_transition_s=self.run_cfg.non_agile_transition_s,
+                        seed=self.run_cfg.seed + episode,
                     )
                     obs = env.reset(p)
+                    ep_return, ep_len = 0., 0
+                    episode_started = True
 
             # bootstrap & PPO update (the original logic remains unchanged)
             import torch
@@ -443,6 +462,9 @@ class PPOLearningScheduler:
                 "adv": adv.astype(np.float32),
                 "ret": ret.astype(np.float32),
             })
+            if not episode_started:
+                _save_checkpoint(model_path, agent, self.run_cfg, ppo_cfg, episode)
+                print(f"[PPO][CKPT] saved ep={episode} -> {model_path.name}", flush=True)
 
             if episode % 50 == 0:
                 elapsed = time.time() - t_train_start
@@ -451,18 +473,6 @@ class PPOLearningScheduler:
                       f"ent={stats['entropy']:.4f} elapsed={elapsed:.1f}s")
 
         print(f"[PPO-TRAIN] Episode return log written to: {log_path}")
-        # Save model in checkpoint format, including optimizer, episode, and config
-        # to support resume training
-        try:
-            _save_checkpoint(model_path, agent, self.run_cfg, ppo_cfg, episode)
-            print(f"[PPO-TRAIN] Model saved: {model_path}")
-        except Exception as e:
-            # Fallback: at least save weights
-            try:
-                agent.save(str(model_path))
-                print(f"[PPO-TRAIN][WARN] checkpoint save failed, only weights saved: {model_path} err={e}")
-            except Exception:
-                raise
         return model_path
 
     # -------------------------
@@ -522,6 +532,7 @@ class PPOLearningScheduler:
             reward_scale=self.run_cfg.reward_scale,
             agility_profile=self.run_cfg.agility_profile,
             non_agile_transition_s=self.run_cfg.non_agile_transition_s,
+            seed=self.run_cfg.seed,
         )
         obs = env.reset(problem)
 
