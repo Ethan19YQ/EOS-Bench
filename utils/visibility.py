@@ -246,6 +246,9 @@ def compute_visibility_and_attitude(
     coarse_step_min: float = 60.0,
 ) -> Tuple[List[Tuple[datetime, datetime]], List[dict], List[dict]]:
     """Return (visibility_windows, samples, visible_attitudes).
+
+    Yaw, pitch and roll are ZYX frame angles relative to LVLH_CCSDS
+    (+X along track, +Y opposite orbital momentum, +Z towards Earth centre).
     """
     # Ensure Orekit context is initialized, once per process in multiprocessing
     if _CONTEXT is None:
@@ -255,7 +258,7 @@ def compute_visibility_and_attitude(
 
 
     # Java imports
-    from org.orekit.frames import TopocentricFrame
+    from org.orekit.frames import LOFType, TopocentricFrame
     from org.orekit.bodies import GeodeticPoint
     from org.orekit.propagation.analytical import KeplerianPropagator
     from org.orekit.attitudes import TargetPointing
@@ -323,9 +326,13 @@ def compute_visibility_and_attitude(
             off_nadir_rad = Vector3D.angle(los_unit, nadir_vec)
             off_nadir_deg = math.degrees(float(off_nadir_rad))
 
+            # Both rotations start in EME2000 at this sample's epoch.
+            # Compose local -> inertial -> body before applying platform limits.
+            inertial_to_local = LOFType.LVLH_CCSDS.rotationFromInertial(date, pv)
+            inertial_to_body = state.getAttitude().getRotation()
+            local_to_body = inertial_to_body.applyTo(inertial_to_local.revert())
             try:
-                rotation = state.getAttitude().getRotation()
-                angles = rotation.getAngles(RotationOrder.ZYX, RotationConvention.FRAME_TRANSFORM)
+                angles = local_to_body.getAngles(RotationOrder.ZYX, RotationConvention.FRAME_TRANSFORM)
                 yaw_deg = math.degrees(float(angles[0]))
                 pitch_deg = math.degrees(float(angles[1]))
                 roll_deg = math.degrees(float(angles[2]))
