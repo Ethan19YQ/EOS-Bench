@@ -47,7 +47,9 @@ class RLSchedulingEnv:
         reward_scale: float = 10.0,
         agility_profile: str = "Standard-Agility",
         non_agile_transition_s: float = 10.0,
+        seed: int = 0,
     ) -> None:
+        self.seed = int(seed)
         self.max_actions = int(max_actions)
         self.placement_mode = placement_mode
         self.unassigned_penalty = float(unassigned_penalty)
@@ -113,16 +115,9 @@ class RLSchedulingEnv:
             # Done
             return {"state": self._get_state(), "action_mask": self._get_action_mask()}, 0.0, True, {"status": "done"}
 
-        # Update candidates to keep them synchronized with the mask
-        self._candidates = self._build_candidates_for_current_task()
-
-        # Safe clipping of action
+        # Use exactly the placements exposed in the previous observation.
         action = int(action)
-        action = max(0, min(action, self.max_actions - 1))
-
-        # If the action is unavailable, treat it as skip with a penalty
-        mask = self._get_action_mask()
-        if mask[action] < 0.5:
+        if not 0 <= action < len(self._candidates):
             # Invalid action: negative reward and advance to the next task to avoid getting stuck
             reward = -self.unassigned_penalty
             done = self._advance()
@@ -186,6 +181,7 @@ class RLSchedulingEnv:
         return reward - self.reward_scale * loss
 
     def _advance(self) -> bool:
+        self._candidates = []
         self.task_index += 1
         return self.task_index >= len(self.sorted_tasks)
 
@@ -247,7 +243,8 @@ class RLSchedulingEnv:
         action=0 is always available and means "skip task".
         Other actions correspond to candidate assignments and are set to 1 only if feasible.
         """
-        self._candidates = self._build_candidates_for_current_task()
+        if not self._candidates:
+            self._candidates = self._build_candidates_for_current_task()
         mask = np.zeros((self.max_actions,), dtype=np.float32)
 
         # Action 0: skip, always available
@@ -290,7 +287,7 @@ class RLSchedulingEnv:
             downlink_duration_ratio=self.downlink_duration_ratio,
             max_candidates=max(0, self.max_actions - 1),  # Reserve index=0 for skip
             random_samples_per_window=0,
-            seed=None,
+            seed=self.seed + self.task_index,
         )
 
         for a in cand_assignments:

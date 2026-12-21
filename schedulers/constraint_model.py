@@ -116,7 +116,9 @@ class TimePlacementStrategy:
             end = start + timedelta(seconds=required_duration)
             return start, end
 
-        # Default fallback to earliest placement
+        if mode == "latest":
+            return window_end - timedelta(seconds=required_duration), window_end
+
         start = window_start
         end = start + timedelta(seconds=required_duration)
         return start, end
@@ -305,7 +307,7 @@ class ConstraintModel:
                 return False
             if assignment.gs_start_time is None or assignment.gs_end_time is None:
                 return False
-            if assignment.gs_start_time <= assignment.sat_end_time:
+            if assignment.gs_start_time < assignment.sat_end_time:
                 # Downlink must start after observation is completed
                 return False
 
