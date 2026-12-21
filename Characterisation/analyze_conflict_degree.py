@@ -344,7 +344,8 @@ def extract_attitude_from_angles(angles: Any, want_first: bool) -> Optional[Dict
         return None
 
     if isinstance(angles, dict):
-        for keyset in (("roll", "pitch", "yaw"), ("gamma", "pi", "psi")):
+        for keyset in (("roll", "pitch", "yaw"), ("gamma", "pi", "psi"),
+                       ("roll_angles", "pitch_angles", "yaw_angles")):
             if all(k in angles for k in keyset):
                 try:
                     r = _get_first_last_from_list(angles[keyset[0]], want_first)
@@ -1408,7 +1409,8 @@ def compute_pair_conflict_stats(
 # =============================================================================
 
 def compute_continuous_contention_index(
-    intervals_by_resource_task: Dict[Tuple[str, str], List[Tuple[datetime, datetime]]]
+    intervals_by_resource_task: Dict[Tuple[str, str], List[Tuple[datetime, datetime]]],
+    horizon_s=None, satellite_count=None,
 ) -> float:
     """
     Continuous Time Contention Index:
@@ -1424,7 +1426,7 @@ def compute_continuous_contention_index(
                 by_resource[resource_id].append((s, e))
 
     numerator = 0.0
-    denominator = 0.0
+    denominator = horizon_s * satellite_count if horizon_s is not None else 0.0
 
     for _resource_id, intervals in by_resource.items():
         events: List[Tuple[datetime, int]] = []
@@ -1446,7 +1448,7 @@ def compute_continuous_contention_index(
             dt = (cur_t - prev_t).total_seconds()
             if dt > 0:
                 numerator += (active * (active - 1) / 2.0) * dt
-                denominator += max(active, 1) * dt
+                denominator += (max(active, 1) - int(horizon_s is not None)) * dt
 
             while idx < m and events[idx][0] == cur_t and events[idx][1] == -1:
                 active += events[idx][1]
@@ -1523,7 +1525,8 @@ def analyze_conflict_degree(
         for c in cands:
             obs_intervals_by_sat_task[(c.satellite_id, c.task_id)].append((c.sat_start_time, c.sat_end_time))
 
-    observation_contention_index = compute_continuous_contention_index(obs_intervals_by_sat_task)
+    observation_contention_index = compute_continuous_contention_index(
+        obs_intervals_by_sat_task, (problem.end_time-problem.start_time).total_seconds(), n_sats)
     log(f"Observation contention index calculation completed: CI_obs={observation_contention_index:.6f}")
 
     t1 = time.time()

@@ -54,8 +54,11 @@ def _load_module(module_name: str, module_path: Path):
     return module
 
 
-acd = _load_module("acd_module", CD_PATH)
-arc = _load_module("arc_module", RC_PATH)
+if __package__:
+    from . import analyze_conflict_degree as acd, analyze_resource_conflict as arc
+else:
+    acd = _load_module("acd_module", CD_PATH)
+    arc = _load_module("arc_module", RC_PATH)
 
 
 # =============================================================================

@@ -275,7 +275,8 @@ def extract_attitude_from_angles(angles: Any, want_first: bool) -> Optional[Dict
                 return None
         return None
     if isinstance(angles, dict):
-        for keyset in (("roll", "pitch", "yaw"), ("gamma", "pi", "psi")):
+        for keyset in (("roll", "pitch", "yaw"), ("gamma", "pi", "psi"),
+                       ("roll_angles", "pitch_angles", "yaw_angles")):
             if all(k in angles for k in keyset):
                 try:
                     r = _get_first_last_from_list(angles[keyset[0]], want_first)
