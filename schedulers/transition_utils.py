@@ -106,10 +106,11 @@ def extract_attitude_from_angles(angles: Any, want_first: bool) -> Optional[Dict
 
     # Case 2: dict of arrays or nested structure
     if isinstance(angles, dict):
-        # Common cases:
-        # {'roll':[...], 'pitch':[...], 'yaw':[...]}
-        # {'gamma':[], 'pi':[], 'psi':[]}
-        for keyset in (("roll", "pitch", "yaw"), ("gamma", "pi", "psi")):
+        for keyset in (
+            ("roll", "pitch", "yaw"),
+            ("gamma", "pi", "psi"),
+            ("roll_angles", "pitch_angles", "yaw_angles"),  # Scenario agile_data
+        ):
             if all(k in angles for k in keyset):
                 try:
                     r_list = angles[keyset[0]]
