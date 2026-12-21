@@ -500,23 +500,44 @@ def _extract_orbit_params(sat: Satellite) -> Dict[str, object]:
     }
 
 
+_ENGLISH_MONTHS = {
+    name: number for number, name in enumerate(
+        "jan feb mar apr may jun jul aug sep oct nov dec".split(), start=1
+    )
+}
+
+
 def _parse_epoch(epoch: object) -> datetime:
-    """Support multiple epoch formats for compatibility with existing JSON and string formats."""
+    """Parse an orbital epoch in UTC, treating timezone-free inputs as UTC."""
     if isinstance(epoch, datetime):
         return _to_utc(epoch)
 
     # Number: treated as UNIX seconds
-    if isinstance(epoch, (int, float)):
-        return datetime.fromtimestamp(float(epoch), tz=timezone.utc)
+    if isinstance(epoch, (int, float)) and not isinstance(epoch, bool):
+        try:
+            return datetime.fromtimestamp(epoch, tz=timezone.utc)
+        except (ValueError, OverflowError, OSError) as exc:
+            raise ValueError(f"Invalid orbital epoch: {epoch!r}") from exc
 
     s = str(epoch).strip()
 
     # ISO 8601
     try:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(s[:-1] + "+00:00" if s.endswith("Z") else s)
         return _to_utc(dt)
-    except Exception:
+    except ValueError:
         pass
+
+    # Parse English month names without relying on the system's LC_TIME locale.
+    parts = s.split()
+    if len(parts) == 4 and parts[1].lower() in _ENGLISH_MONTHS:
+        day, month, year, clock = parts
+        numeric = f"{day} {_ENGLISH_MONTHS[month.lower()]} {year} {clock}"
+        fmt = "%d %m %Y %H:%M:%S.%f" if "." in clock else "%d %m %Y %H:%M:%S"
+        try:
+            return datetime.strptime(numeric, fmt).replace(tzinfo=timezone.utc)
+        except ValueError as exc:
+            raise ValueError(f"Invalid orbital epoch: {epoch!r}") from exc
 
     # Fallback for common formats
     for fmt in (
@@ -528,12 +549,11 @@ def _parse_epoch(epoch: object) -> datetime:
         try:
             dt = datetime.strptime(s, fmt)
             return dt.replace(tzinfo=timezone.utc)
-        except Exception:
+        except ValueError:
             continue
 
-    # Final fallback: treat as current UTC time to avoid an immediate crash.
-    # This may affect visibility results, so the input should be corrected early.
-    return datetime.now(tz=timezone.utc)
+    raise ValueError(f"Invalid orbital epoch: {epoch!r}. Expected ISO 8601, "
+                     "a date such as '18 Nov 2025 12:00:00.000', or Unix seconds.")
 
 
 def _get_sat_att_limits_deg(sat: Satellite, default: Tuple[float, float, float]) -> Tuple[float, float, float]:
