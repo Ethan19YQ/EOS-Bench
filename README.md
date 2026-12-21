@@ -655,6 +655,7 @@ EOS-Bench is designed for:
 ## 📌 Notes
 
 * **Orekit** computes visibility. For each observation, roll, pitch and yaw are measured relative to the local orbital frame (`LVLH_CCSDS`, with +X along track and +Z towards the Earth's centre). The same angles are used for the platform limits and stored in the generated windows.
+* Orbit propagation uses the epoch in each satellite record. Dates such as `18 Nov 2025 12:00:00.000` and `18 Nov 2025 12:00:00` are read as UTC. Invalid epochs raise a `ValueError` rather than defaulting to the system clock.
 * Previously generated scenarios retain their original windows and angles. Regenerate them from the orbital and target inputs to use the local-frame calculation.
 * all algorithms share a **unified constraint and evaluation model**
 * Cesium visualisation depends on the local HTTP server started by `main_draw.py`
