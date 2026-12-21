@@ -25,7 +25,7 @@ The platform covers the full workflow of EO scheduling experiments:
 - realistic scenario generation based on **Orekit**
 - unified constraint modelling for EO scheduling
 - standardised multi-objective evaluation
-- benchmarking across exact, heuristic, meta-heuristic, and RL-based methods
+- benchmarking across MIP, heuristic, meta-heuristic, and RL-based methods
 - dynamic **3D visualisation** of scenarios and schedules through **CZML + Cesium**
 
 EOS-Bench is particularly suitable for studies on:
@@ -108,7 +108,7 @@ All algorithms are evaluated under a **shared constraint model** and a **standar
 ### 5. Multiple scheduling paradigms
 EOS-Bench integrates representative methods from several algorithm families:
 
-- **MIP** (exact optimisation)
+- **Mixed-integer programming (MIP)** (exact optimisation over the generated candidate pool)
 - **Heuristics**
 - **Meta-heuristics**: SA / GA / ACO / ALNS
 - **Reinforcement Learning**: PPO
@@ -368,7 +368,7 @@ You can run the unified analysis script which evaluates both task-level opportun
 EOS-Bench can execute multiple classical algorithms in parallel, test pre-trained RL models, or train new ones from scratch.
 
 #### Case A: Classical Algorithm Comparison
-Run a benchmark comparing MIP (exact), Simulated Annealing (meta-heuristic), and Profit-First (heuristic) under a high-agility satellite profile.
+Run a benchmark comparing MIP, Simulated Annealing (meta-heuristic), and Profit-First (heuristic) under a high-agility satellite profile.
 
 * **Via CLI:**
   ```bash
@@ -533,12 +533,20 @@ EOS-Bench currently supports the following algorithm classes:
 
 | Class ID | Type               | Examples                                                        |
 | -------- | ------------------ | --------------------------------------------------------------- |
-| 1        | Exact optimisation | MIP                                                             |
+| 1        | Exact optimisation over the candidate pool | MIP                                     |
 | 2        | Heuristics         | completion-first, profit-first, balance-first, timeliness-first |
 | 3        | Meta-heuristics    | SA, GA, ACO, ALNS                                               |
 | 4        | Learning-based     | PPO                                                             |
 
 This makes the platform suitable for both **classical OR benchmarking** and **modern AI scheduling studies**.
+
+### Interpreting MIP results
+
+`enumerate_task_candidates` processes each task's access windows in order of start time. For agile satellites, it considers multiple observation start times within each window before moving to the next. Early windows can therefore fill the per-task candidate limit (128 by default for MIP and 256 for the constructive heuristics), leaving later windows unrepresented.
+
+**A zero MIP gap certifies optimality only for the model built from the generated candidate pool.** A solver with a different pool may find a better schedule for the same instance.
+
+One possible improvement is to distribute the budget across windows first, selecting the earliest, central and latest feasible start times in each window as the budget allows, then sampling additional start times with any remaining budget.
 
 ---
 
@@ -626,7 +634,7 @@ def search(
 
 ### Auxiliary Tooling for Custom Algorithms:
 When building a custom algorithm, you can leverage built-in utilities to accelerate development:
-* **`candidate_pool.py`:** Use `enumerate_task_candidates(...)` to generate diversified, valid observation time windows (earliest, centre, latest, and random placements) for any task.
+* **`candidate_pool.py`:** Use `enumerate_task_candidates(...)` to generate candidate assignments from a task's access windows. See [Interpreting MIP results](#interpreting-mip-results) for how the per-task limit affects window coverage.
 * **`objectives.py`:** Use `ObjectiveModel(problem, weights).score(schedule)` to evaluate the fitness of a candidate schedule during iterative searches (e.g., SA, GA).
 * **`random_utils.py`:** Use `make_rng(seed)` to generate isolated random streams, ensuring your algorithm remains strictly reproducible across runs.
 ---
@@ -646,7 +654,8 @@ EOS-Bench is designed for:
 
 ## 📌 Notes
 
-* visibility computation is powered by **Orekit**
+* **Orekit** computes visibility. For each observation, roll, pitch and yaw are measured relative to the local orbital frame (`LVLH_CCSDS`, with +X along track and +Z towards the Earth's centre). The same angles are used for the platform limits and stored in the generated windows.
+* Previously generated scenarios retain their original windows and angles. Regenerate them from the orbital and target inputs to use the local-frame calculation.
 * all algorithms share a **unified constraint and evaluation model**
 * Cesium visualisation depends on the local HTTP server started by `main_draw.py`
 
@@ -682,13 +691,10 @@ If you find **EOS-Bench** or the accompanying dataset helpful for your research,
 
 The following papers have cited **EOS-Bench** in their research:
 
-* Qian Yin, Huilin Wang, Xinwei Wang, and Guohua Wu. **“[Routine Scheduling of a Multi-Beam Data Relay Satellite with Mixed Request Modes and Coupled Beams](https://doi.org/10.1016/j.asr.2026.07.098  ).”** *Advances in Space Research*, Vol. 78, No. 7, 2026, pp. 7369–7387. Elsevier.
+* Tubolayefa Warekuromor. **“Reproducible Baselines and Execution Verification for Earth Observation Satellite Constellation Scheduling s.”** *International Journal of Modern Science and Research Technology (IJMSRT)*, Vol. 4, No. 8, August 2026, pp. 877–888.
+  
+* Qian Yin, Huilin Wang, Xinwei Wang, and Guohua Wu. **“Routine Scheduling of a Multi-Beam Data Relay Satellite with Mixed Request Modes and Coupled Beams.”** *Advances in Space Research*, 2026. Elsevier.
 
-* Qing Yang, Guohua Wu, Weiyi Yang, Yingguo Chen, Jian Wu, Lining Xing, and Zhi Yang. **“[Emergent Collaborative Scheduling in Satellite Swarms: A Distributed Multi-Agent Reinforcement Learning Approach with Adaptive Experience Evolution](https://www.sciencedirect.com/science/article/pii/S0957417426034391).”** *Expert Systems with Applications*, Vol. 334, Part D, Article 134535, 2027. Elsevier.
-
-* Zhongxiang Chang, Shihui Xing, Haoran Song, Xiaolu Liu, Xiaoming Wang, and Hongjie Fu. **“[Deep Reinforcement Learning-Guided Genetic Meta-Control for Dynamic Satellite Task Planning Problem](https://www.sciencedirect.com/science/article/pii/S2210650226003123).”** *Swarm and Evolutionary Computation*, Article 102592, 2026. Elsevier.
-
-* Tubolayefa Warekuromor. **“[Reproducible Baselines and Execution Verification for Earth Observation Satellite Constellation Scheduling](https://doi.org/10.67317/IJMSRT26AUG175  ).”** *International Journal of Modern Science and Research Technology (IJMSRT)*, Vol. 4, No. 8, August 2026, pp. 877–888.
 ---
 
 ## 🌍 Related Resources
