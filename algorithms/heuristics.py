@@ -92,6 +92,8 @@ def _pick_best_feasible_for_task(
     if cfg.randomized:
         cand_list = list(candidates)  # Avoid modifying the shared list
         rng.shuffle(cand_list)
+    if cfg.early_accept:
+        cand_list = sorted(cand_list, key=lambda a: key_fn(a, task_priority))
 
     best_a: Optional[Assignment] = None
     best_key = None
@@ -150,14 +152,11 @@ class HeuristicCompletionFirstScheduler(BaseSchedulerAlgorithm):
                 downlink_duration_ratio=constraint_model.downlink_duration_ratio,
                 max_candidates=self.cfg.max_candidates_per_task,
                 random_samples_per_window=0,
-                seed=None,  # Candidates themselves do not strongly depend on seed; we shuffle later
+                seed=self.rng.randrange(2**31),
             )
 
-        remaining = set(task_ids)
-
-        # Task sample list used for per-iteration sampling
-        remaining_list = task_ids[:]
-        _shuffle_if(self.rng, remaining_list, self.cfg.randomized)
+        remaining = task_ids[:]
+        _shuffle_if(self.rng, remaining, self.cfg.randomized)
 
         while remaining:
             # Sample a subset of tasks each round to estimate MRV
@@ -196,8 +195,8 @@ class HeuristicCompletionFirstScheduler(BaseSchedulerAlgorithm):
                         cnt += 1
                         if pick is None:
                             pick = a
-                        # With early_accept, it is enough to know that a feasible candidate exists
-                        if self.cfg.early_accept:
+                        # A first feasible placement is not a count of feasible choices.
+                        if best_feasible_cnt is not None and cnt >= best_feasible_cnt:
                             break
 
                 if cnt <= 0 or pick is None:
@@ -272,7 +271,7 @@ class HeuristicProfitFirstScheduler(BaseSchedulerAlgorithm):
                 downlink_duration_ratio=constraint_model.downlink_duration_ratio,
                 max_candidates=self.cfg.max_candidates_per_task,
                 random_samples_per_window=0,
-                seed=None,
+                seed=self.rng.randrange(2**31),
             )
 
         # Sort by descending priority; tasks with the same priority can be shuffled
@@ -339,7 +338,7 @@ class HeuristicTimelinessFirstScheduler(BaseSchedulerAlgorithm):
                 downlink_duration_ratio=constraint_model.downlink_duration_ratio,
                 max_candidates=self.cfg.max_candidates_per_task,
                 random_samples_per_window=0,
-                seed=None,
+                seed=self.rng.randrange(2**31),
             )
             cand_map[tid] = cands
             if cands:
@@ -418,13 +417,13 @@ class HeuristicBalanceFirstScheduler(BaseSchedulerAlgorithm):
                 downlink_duration_ratio=constraint_model.downlink_duration_ratio,
                 max_candidates=self.cfg.max_candidates_per_task,
                 random_samples_per_window=0,
-                seed=None,
+                seed=self.rng.randrange(2**31),
             )
 
         # First sort by descending priority to avoid failing to schedule tasks
         # just for the sake of balance
-        task_ids.sort(key=lambda tid: float(problem.tasks[tid].priority), reverse=True)
         _shuffle_if(self.rng, task_ids, self.cfg.randomized)
+        task_ids.sort(key=lambda tid: float(problem.tasks[tid].priority), reverse=True)
 
         for tid in task_ids:
             task = problem.tasks[tid]

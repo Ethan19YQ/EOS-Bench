@@ -110,9 +110,7 @@ class _AntState:
             return float(self.cfg.non_agile_transition_s)
         dg = delta_g_between(prev_angles, next_angles)
         if dg is None:
-            # Conservative handling when angle data is missing:
-            # use a larger transition time to reduce the probability of infeasibility
-            return float(self.cfg.non_agile_transition_s)
+            return 11.66
         return float(compute_transition_time_agile(dg, self.cfg.agility_profile))
 
     def quick_feasible(self, a: Assignment) -> bool:
@@ -130,9 +128,9 @@ class _AntState:
         key = (sid, orb)
         used_s = self.used_storage.get(key, 0.0)
         used_p = self.used_power.get(key, 0.0)
-        if used_s + float(getattr(a, "data_volume_GB", 0.0) or 0.0) > float(sat.max_data_storage_GB or 0.0) + 1e-9:
+        if sat.max_data_storage_GB > 0 and used_s + float(a.data_volume_GB or 0.) > sat.max_data_storage_GB + 1e-9:
             return False
-        if used_p + float(getattr(a, "power_cost_W", 0.0) or 0.0) > float(sat.max_power_W or 0.0) + 1e-9:
+        if sat.max_power_W > 0 and used_p + float(a.power_cost_W or 0.) > sat.max_power_W + 1e-9:
             return False
 
         # Time overlap and transition time only need to check neighboring intervals

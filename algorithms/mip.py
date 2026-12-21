@@ -4,7 +4,7 @@
 Main functionality:
 This module implements a Mixed Integer Programming (MIP) scheduler for satellite
 task scheduling. It supports candidate generation, conflict precomputation,
-resource and transition constraints, hierarchical multi-objective optimization,
+resource and transition constraints, weighted multi-objective optimisation,
 CBC gap parsing, and feasible-solution repair after solving.
 """
 
@@ -30,76 +30,25 @@ from algorithms.random_utils import resolve_seed, make_rng, spawn_seeds
 
 
 def _parse_cbc_gap_from_log(log_text: str) -> Optional[float]:
-
-    def _to_float(s: str) -> Optional[float]:
-        s = s.strip()
-        # Support the "12.3%" format
-        if s.endswith("%"):
+    """Use the incumbent and bound when possible. CBC can print a signed gap."""
+    def last(label):
+        hits = re.findall(r"(?im)^\s*(?:" + label + r")\s*[:=]\s*([-+0-9.eE]+)(%?)", log_text)
+        if hits:
             try:
-                return float(s[:-1].strip()) / 100.0
-            except Exception:
-                return None
-        try:
-            return float(s)
-        except Exception:
-            return None
+                return float(hits[-1][0]) / (100 if hits[-1][1] else 1)
+            except ValueError:
+                pass
+        return None
 
-    # 1) Explicit gap: use the last occurrence
-    gap_patterns = [
-        r"Relative\s+gap\s*[:=]\s*([0-9.+-eE%]+)",
-        r"\bGap\b\s*[:=]\s*([0-9.+-eE%]+)",
-        r"\bgap\b\s*\(.*?\)\s*[:=]\s*([0-9.+-eE%]+)",
-    ]
-    for pat in gap_patterns:
-        ms = list(re.finditer(pat, log_text, flags=re.IGNORECASE))
-        if ms:
-            v = _to_float(ms[-1].group(1))
-            if v is not None:
-                # Fallback clipping
-                if v < 0:
-                    v = 0.0
-                if v > 1.0:
-                    # Some CBC outputs use percentage for gap without the '%' sign,
-                    # so handle this conservatively
-                    if v <= 100.0:
-                        v = v / 100.0
-                    else:
-                        v = 1.0
-                return float(v)
-
-    inc_patterns = [
-        r"Objective\s+value\s*[:=]\s*([0-9.+-eE]+)",
-        r"Objective\s*[:=]\s*([0-9.+-eE]+)",
-    ]
-    bound_patterns = [
-        r"Lower\s+bound\s*[:=]\s*([0-9.+-eE]+)",
-        r"Best\s+possible\s*[:=]\s*([0-9.+-eE]+)",
-        r"Best\s+bound\s*[:=]\s*([0-9.+-eE]+)",
-    ]
-    incumbent = None
-    for pat in inc_patterns:
-        ms = list(re.finditer(pat, log_text, flags=re.IGNORECASE))
-        if ms:
-            incumbent = _to_float(ms[-1].group(1))
-            if incumbent is not None:
-                break
-    bound = None
-    for pat in bound_patterns:
-        ms = list(re.finditer(pat, log_text, flags=re.IGNORECASE))
-        if ms:
-            bound = _to_float(ms[-1].group(1))
-            if bound is not None:
-                break
-    if incumbent is not None and bound is not None:
-        denom = abs(incumbent) if abs(incumbent) > 1e-9 else 1.0
-        g = abs(incumbent - bound) / denom
-        if g < 0:
-            g = 0.0
-        if g > 1.0:
-            g = 1.0
-        return float(g)
-
-    return None
+    value = last(r"objective(?:\s+value)?")
+    bound = last(r"(?:upper|lower|best)\s+bound|best\s+possible")
+    if value is not None and bound is not None and abs(value) > 1e-9:
+        gap = abs(bound - value) / abs(value)
+    else:
+        gap = last(r"(?:relative\s+)?gap(?:\s*\(.*?\))?")
+    if gap is None or (gap == 0 and re.search(r"(?i)stopped on|time limit reached", log_text)):
+        return None
+    return abs(gap)
 
 
 def _extract_angles_first(sat_angles: object) -> Optional[Dict[str, float]]:
@@ -204,7 +153,7 @@ class MIPConfig:
 
     enforce_min_scheduled_tasks: int = 1
 
-    primary_boost: float = 1000.0
+    primary_boost: float = 1.0  # Preserve the supplied weights by default.
 
 
 class MIPScheduler(BaseSchedulerAlgorithm):
@@ -296,26 +245,9 @@ class MIPScheduler(BaseSchedulerAlgorithm):
         if self.cfg.verbose:
             print(f"[MIP] precompute_conflicts: pairs={len(conflicts)}")
 
-        # Use normalized weights consistently before optimization.
-        # To avoid the case where optimizing only for balance produces an empty solution,
-        # a hierarchical or lexicographical style is used:
-        # first maximize the primary objective, such as profit or completion rate,
-        # and then optimize balance when the primary objective is equal.
         w = self.cfg.weights.normalized()
         wp, wc, wt, wb = w.w_profit, w.w_completion, w.w_timeliness, w.w_balance
 
-        # If both profit and completion are set to zero, for example when only
-        # balance is desired, task scheduling should still be encouraged.
-        # In that case, completion is used as the default primary objective.
-        if abs(wp) < 1e-12 and abs(wc) < 1e-12 and abs(wt) < 1e-12:
-            wp, wc = 0.0, 1.0
-
-        if self.cfg.verbose:
-            print(
-                "[MIP] objective_weights (normalized): "
-                f"profit={wp:.4f}, completion={wc:.4f}, timeliness={wt:.4f}, balance={wb:.4f}; "
-                f"primary_boost={self.cfg.primary_boost}"
-            )
 
         sat_ids = list(problem.satellites.keys())
         n_sats = max(1, len(sat_ids))
@@ -463,10 +395,7 @@ class MIPScheduler(BaseSchedulerAlgorithm):
                 f"primary_boost={self.cfg.primary_boost:.1f}"
             )
 
-        # Hierarchical objective:
-        # primary objective first, balance as a secondary objective unless wb=0.
-        # primary_boost amplifies the primary objective so that task scheduling,
-        # profit, and completion rate are not sacrificed just for balance.
+        # Balance degree is one minus the normalised imbalance.
         if wb > 0:
             model += self.cfg.primary_boost * primary - wb * imbalance_norm
         else:
@@ -515,9 +444,11 @@ class MIPScheduler(BaseSchedulerAlgorithm):
 
         # Try parsing the gap
         mip_gap: Optional[float] = None
+        text = ""
         if log_path and os.path.exists(log_path):
             try:
-                text = open(log_path, "r", encoding="utf-8", errors="ignore").read()
+                with open(log_path, "r", encoding="utf-8", errors="ignore") as log:
+                    text = log.read()
                 mip_gap = _parse_cbc_gap_from_log(text)
             except Exception:
                 mip_gap = None
@@ -527,9 +458,18 @@ class MIPScheduler(BaseSchedulerAlgorithm):
                 except Exception:
                     pass
 
-        # If optimality is proven but the log has no gap field, set gap to 0
-        if mip_gap is None and str(solve_status).lower() == "optimal":
+        solution = getattr(model, "sol_status", None)
+        if (solution not in (pulp.LpSolutionOptimal, pulp.LpSolutionIntegerFeasible)
+                or any(v.value() is None or min(abs(v.value()), abs(v.value()-1)) > 1e-5
+                       for v in x.values())):
+            raise RuntimeError(f"No integer MIP solution: {solve_status}")
+        if (solution == pulp.LpSolutionOptimal and model.status == pulp.LpStatusOptimal
+                and not re.search(r"stopped on|time limit reached|within gap tolerance", text, re.I)):
             mip_gap = 0.0
+        else:
+            solve_status = "Feasible (not proven optimal)"
+            if mip_gap == 0:
+                mip_gap = None
 
         if self.cfg.verbose:
             status = solve_status
@@ -561,4 +501,6 @@ class MIPScheduler(BaseSchedulerAlgorithm):
             else:
                 print(f"[MIP] result: assignments={len(schedule.assignments)}")
 
+        if len(schedule.assignments) != len(chosen):
+            schedule.metadata.pop("mip_gap", None)
         return schedule
