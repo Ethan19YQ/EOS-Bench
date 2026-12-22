@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore EOS-Bench, an open benchmark for Earth observation satellite scheduling. View a schedule, download instances and compare algorithms.">
+  <title>EOS-Bench | Earth observation satellite scheduling</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23060f1d'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Ccircle cx='20' cy='20' r='12' stroke='%23f3f7ff'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='5' transform='rotate(-32 20 20)' stroke='%2369ead2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
+</head>
+<body id="top">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <g transform="rotate(-32 20 20)" fill="var(--mint)">
+          <ellipse cx="20" cy="20" rx="21" ry="5" stroke="var(--mint)" stroke-width="2" fill="none"/>
+          <circle cx="36" cy="16.5" r="3.1"/>
+        </g>
+      </svg>EOS-Bench
+    </a>
+    <nav aria-label="Main">
+      <a href="#demo">Demo</a><a href="#analysis">Evaluation</a><a href="#benchmark">Scenarios</a><a href="#start">Algorithms</a><a href="#cite">Research</a>
+    </nav>
+    <a class="btn github" href="https://github.com/Ethan19YQ/EOS-Bench">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.31-5.46-1.34-5.46-5.95 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23A11.52 11.52 0 0112 6.19c1.02 0 2.05.14 3.01.41 2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.62-2.8 5.64-5.48 5.94.43.38.81 1.11.81 2.24v2.86c0 .32.22.69.83.58A12 12 0 0024 12C24 5.37 18.63 0 12 0z"/></svg> GitHub
+    </a>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <div class="wrap lead">
+      <div class="intro">
+        <div class="eyebrow">Open research benchmark</div>
+        <h1>EOS<span>-Bench</span></h1>
+        <p class="subtitle">Earth observation satellite scheduling</p>
+        <p>Compare scheduling algorithms on shared satellite constellations, observation requests and access windows.</p>
+        <div class="links">
+          <a class="btn primary" href="cesium_viewer.html?scenario_name=Scenario_S1_Sats20_M500_T0.5d_dist0&amp;runlog=runlog_batch_20260427_191631.txt"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1v14l12-7z"/></svg>View 3D demo</a>
+          <a class="btn" href="https://arxiv.org/abs/2604.25782"><svg width="18" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM11 1v5h5M5 10h8M5 14h6"/></svg>Read paper</a>
+        </div>
+      </div>
+      <figure>
+        <canvas aria-label="Globe with the 500 targets from the demonstration instance and illustrative orbits. Drag or use left and right keys to rotate." tabindex="0" role="img" id="globe"></canvas>
+        <figcaption><button type="button" id="targets" aria-pressed="true">500 demo targets</button><span>Drag to rotate</span></figcaption>
+      </figure>
+    </div>
+    <dl class="wrap stats">
+      <div><dt>Scenarios</dt><dd>1,390</dd></div>
+      <div><dt>Instances</dt><dd>13,900</dd></div>
+      <div><dt>Satellites per scenario</dt><dd>1,000 <small>max</small></dd></div>
+      <div><dt>Observation requests</dt><dd>10,000 <small>max</small></dd></div>
+    </dl>
+  </div>
+  <section class="wrap split" id="demo">
+    <div>
+      <div class="eyebrow">Demo instance</div>
+      <h2>A 12-hour schedule</h2>
+      <p>How many of 500 requests can 20 satellites observe in 12 hours? The profit-first greedy schedule completes 412. The timeline shows observation starts for six of the satellites.</p>
+      <div class="links">
+        <a href="gantt_viewer.html?schedule=scheduler_Scenario_S1_Sats20_M500_T0.5d_dist0_c2_profit_first_implicit.json">Full Gantt chart</a>
+        <a href="#analysis">Explore the results</a>
+        <a href="Scenario_S1_Sats20_M500_T0.5d_dist0.json" download>Demo JSON (63 MB)</a>
+      </div>
+    </div>
+    <div class="timeline" role="img" aria-label="Observation start times for six satellites from the published profit-first schedule.">
+      <div class="label">Observation starts <span>18 Nov 2025 · UTC</span></div>
+          <div class="lane"><span>TERRASAR-X</span><div><i style="left:31.89%" title="M104"></i><i style="left:31.07%" title="M177"></i><i style="left:59.83%" title="M018"></i><i style="left:5.99%" title="M334"></i><i style="left:4.52%" title="M406"></i><i style="left:55.09%" title="M380"></i><i style="left:21.77%" title="M078"></i><i style="left:19.62%" title="M287"></i><i style="left:20.37%" title="M459"></i><i style="left:6.38%" title="M074"></i><i style="left:18.99%" title="M294"></i><i style="left:72.99%" title="M119"></i><i style="left:56.06%" title="M290"></i><i style="left:18.87%" title="M211"></i><i style="left:18.81%" title="M082"></i><i style="left:35.32%" title="M386"></i><i style="left:56.45%" title="M315"></i><i style="left:30.01%" title="M272"></i><i style="left:5.63%" title="M392"></i><i style="left:28.85%" title="M229"></i><i style="left:19.20%" title="M081"></i><i style="left:18.53%" title="M430"></i><i style="left:7.23%" title="M185"></i><i style="left:17.51%" title="M274"></i><i style="left:5.27%" title="M375"></i><i style="left:9.04%" title="M367"></i><i style="left:47.91%" title="M460"></i><i style="left:7.58%" title="M439"></i><i style="left:19.15%" title="M174"></i><i style="left:33.74%" title="M259"></i><i style="left:73.41%" title="M296"></i><i style="left:32.60%" title="M423"></i><i style="left:47.16%" title="M102"></i><i style="left:6.33%" title="M421"></i><i style="left:30.86%" title="M247"></i><i style="left:60.47%" title="M159"></i><i style="left:46.92%" title="M397"></i><i style="left:55.86%" title="M283"></i><i style="left:33.23%" title="M374"></i><i style="left:73.07%" title="M215"></i><i style="left:7.31%" title="M411"></i><i style="left:29.50%" title="M178"></i><i style="left:46.86%" title="M267"></i><i style="left:73.26%" title="M008"></i><i style="left:86.21%" title="M134"></i><i style="left:86.11%" title="M005"></i><i style="left:85.99%" title="M234"></i><i style="left:72.94%" title="M347"></i><i style="left:45.17%" title="M487"></i><i style="left:47.32%" title="M251"></i><i style="left:41.99%" title="M450"></i><i style="left:94.64%" title="M265"></i><i style="left:43.65%" title="M114"></i><i style="left:46.78%" title="M076"></i></div></div>
+          <div class="lane"><span>YAOGAN 21</span><div><i style="left:10.73%" title="M297"></i><i style="left:7.64%" title="M230"></i><i style="left:63.02%" title="M413"></i><i style="left:49.84%" title="M341"></i><i style="left:30.56%" title="M499"></i><i style="left:36.42%" title="M467"></i><i style="left:7.28%" title="M370"></i><i style="left:11.42%" title="M125"></i><i style="left:56.66%" title="M052"></i><i style="left:5.44%" title="M124"></i><i style="left:8.68%" title="M169"></i><i style="left:9.06%" title="M175"></i><i style="left:7.78%" title="M084"></i><i style="left:23.82%" title="M394"></i><i style="left:5.94%" title="M257"></i><i style="left:23.00%" title="M331"></i><i style="left:82.97%" title="M463"></i><i style="left:10.06%" title="M036"></i><i style="left:37.92%" title="M116"></i><i style="left:49.64%" title="M330"></i><i style="left:49.92%" title="M493"></i><i style="left:23.94%" title="M039"></i><i style="left:19.91%" title="M319"></i><i style="left:48.89%" title="M064"></i><i style="left:74.49%" title="M302"></i><i style="left:24.19%" title="M276"></i><i style="left:51.01%" title="M277"></i><i style="left:32.85%" title="M250"></i><i style="left:62.12%" title="M187"></i><i style="left:43.83%" title="M095"></i><i style="left:18.79%" title="M470"></i><i style="left:21.92%" title="M324"></i><i style="left:19.74%" title="M431"></i><i style="left:49.35%" title="M309"></i><i style="left:22.83%" title="M212"></i><i style="left:35.51%" title="M455"></i><i style="left:24.59%" title="M408"></i><i style="left:30.89%" title="M292"></i><i style="left:45.95%" title="M201"></i><i style="left:43.72%" title="M213"></i><i style="left:62.90%" title="M056"></i><i style="left:50.66%" title="M080"></i><i style="left:38.21%" title="M422"></i><i style="left:61.62%" title="M270"></i></div></div>
+          <div class="lane"><span>WORLDVIEW-1</span><div><i style="left:31.46%" title="M219"></i><i style="left:19.24%" title="M426"></i><i style="left:5.84%" title="M491"></i><i style="left:46.58%" title="M360"></i><i style="left:26.51%" title="M065"></i><i style="left:99.06%" title="M383"></i><i style="left:85.64%" title="M173"></i><i style="left:18.41%" title="M419"></i><i style="left:40.38%" title="M197"></i><i style="left:5.71%" title="M011"></i><i style="left:44.76%" title="M172"></i><i style="left:31.95%" title="M483"></i><i style="left:17.49%" title="M240"></i><i style="left:16.30%" title="M210"></i><i style="left:32.15%" title="M155"></i><i style="left:85.85%" title="M108"></i><i style="left:59.33%" title="M020"></i><i style="left:59.24%" title="M110"></i><i style="left:31.35%" title="M323"></i><i style="left:13.37%" title="M326"></i><i style="left:16.83%" title="M181"></i><i style="left:18.13%" title="M440"></i><i style="left:32.06%" title="M303"></i><i style="left:41.66%" title="M227"></i><i style="left:7.01%" title="M396"></i><i style="left:32.64%" title="M198"></i><i style="left:4.88%" title="M228"></i><i style="left:1.01%" title="M474"></i><i style="left:5.46%" title="M356"></i></div></div>
+          <div class="lane"><span>ZIYUAN 3-2</span><div><i style="left:17.55%" title="M497"></i><i style="left:50.36%" title="M479"></i><i style="left:7.64%" title="M042"></i><i style="left:6.89%" title="M468"></i><i style="left:8.51%" title="M138"></i><i style="left:6.06%" title="M377"></i><i style="left:5.92%" title="M158"></i><i style="left:56.12%" title="M086"></i><i style="left:6.31%" title="M263"></i><i style="left:10.22%" title="M021"></i><i style="left:4.45%" title="M381"></i><i style="left:24.14%" title="M139"></i><i style="left:83.45%" title="M477"></i><i style="left:50.41%" title="M365"></i><i style="left:90.19%" title="M295"></i><i style="left:23.06%" title="M190"></i><i style="left:19.47%" title="M188"></i><i style="left:19.71%" title="M049"></i><i style="left:10.56%" title="M278"></i><i style="left:24.66%" title="M395"></i><i style="left:18.04%" title="M153"></i><i style="left:77.22%" title="M002"></i><i style="left:49.53%" title="M223"></i><i style="left:6.55%" title="M157"></i><i style="left:37.42%" title="M137"></i><i style="left:50.10%" title="M099"></i><i style="left:50.19%" title="M128"></i><i style="left:51.09%" title="M484"></i><i style="left:29.98%" title="M465"></i><i style="left:17.28%" title="M368"></i><i style="left:18.24%" title="M067"></i><i style="left:69.10%" title="M141"></i><i style="left:22.91%" title="M025"></i><i style="left:69.77%" title="M111"></i><i style="left:44.14%" title="M083"></i><i style="left:50.31%" title="M363"></i><i style="left:30.31%" title="M030"></i><i style="left:69.21%" title="M252"></i><i style="left:56.41%" title="M058"></i><i style="left:36.33%" title="M193"></i></div></div>
+          <div class="lane"><span>CARTOSAT-2C</span><div><i style="left:5.57%" title="M221"></i><i style="left:7.63%" title="M246"></i><i style="left:66.94%" title="M150"></i><i style="left:4.21%" title="M445"></i><i style="left:22.38%" title="M097"></i><i style="left:4.78%" title="M435"></i><i style="left:55.64%" title="M120"></i><i style="left:3.81%" title="M220"></i><i style="left:17.52%" title="M100"></i><i style="left:7.72%" title="M241"></i><i style="left:7.92%" title="M143"></i><i style="left:5.97%" title="M261"></i><i style="left:3.19%" title="M136"></i><i style="left:5.28%" title="M054"></i><i style="left:15.19%" title="M407"></i><i style="left:20.34%" title="M218"></i><i style="left:18.82%" title="M401"></i><i style="left:61.86%" title="M388"></i><i style="left:22.09%" title="M066"></i><i style="left:15.71%" title="M378"></i><i style="left:20.47%" title="M441"></i><i style="left:21.03%" title="M405"></i><i style="left:21.45%" title="M050"></i><i style="left:34.72%" title="M462"></i><i style="left:93.14%" title="M204"></i><i style="left:61.67%" title="M389"></i><i style="left:27.52%" title="M171"></i><i style="left:93.30%" title="M488"></i><i style="left:53.85%" title="M156"></i></div></div>
+          <div class="lane"><span>SKYSAT-C2</span><div><i style="left:32.94%" title="M043"></i><i style="left:10.42%" title="M047"></i><i style="left:49.35%" title="M475"></i><i style="left:7.34%" title="M293"></i><i style="left:62.04%" title="M041"></i><i style="left:8.10%" title="M369"></i><i style="left:46.06%" title="M358"></i><i style="left:9.47%" title="M206"></i><i style="left:10.09%" title="M313"></i><i style="left:32.47%" title="M255"></i><i style="left:11.68%" title="M092"></i><i style="left:22.68%" title="M072"></i><i style="left:33.30%" title="M352"></i><i style="left:35.69%" title="M307"></i><i style="left:32.83%" title="M432"></i><i style="left:11.03%" title="M176"></i><i style="left:75.87%" title="M090"></i><i style="left:32.18%" title="M429"></i><i style="left:24.08%" title="M217"></i><i style="left:35.90%" title="M249"></i><i style="left:20.10%" title="M203"></i><i style="left:10.21%" title="M269"></i><i style="left:32.75%" title="M316"></i><i style="left:7.72%" title="M348"></i><i style="left:18.58%" title="M149"></i><i style="left:7.44%" title="M322"></i><i style="left:19.64%" title="M063"></i><i style="left:22.94%" title="M068"></i><i style="left:23.34%" title="M109"></i><i style="left:23.70%" title="M415"></i><i style="left:20.95%" title="M180"></i><i style="left:36.67%" title="M446"></i><i style="left:36.36%" title="M412"></i><i style="left:61.80%" title="M301"></i><i style="left:19.27%" title="M101"></i><i style="left:44.19%" title="M144"></i><i style="left:62.75%" title="M434"></i></div></div>
+      <div class="axis"><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>00:00</span></div>
+    </div>
+  </section>
+  <section class="wrap readings" id="analysis" aria-labelledby="analysis-heading">
+    <div class="readings-top">
+      <div>
+        <div class="eyebrow">Evaluation</div>
+        <h2 id="analysis-heading">Difficulty &amp; performance</h2>
+      </div>
+      <div class="choices" role="group" aria-label="What to analyse">
+        <button data-view="scores" aria-pressed="true" aria-controls="scores">Solver metrics</button>
+        <button data-view="tasks" aria-pressed="false" aria-controls="tasks">Task flexibility</button>
+        <button data-view="satellites" aria-pressed="false" aria-controls="satellites">Satellite congestion</button>
+      </div>
+    </div>
+    <div class="reading-view" id="scores">
+      <div>
+        <h3>How do the schedules compare?</h3>
+        <p>In this run, simulated annealing completed 81 more requests than the profit-first greedy solver. Greedy ran faster, spread the workload more evenly and achieved a lower delay score.</p>
+        <p class="note">One archived run per solver on the 20-satellite demo. Highlighted values are better for this run. Open a metric to see why.</p>
+        <div class="links"><a href="metrics_viewer.html?scenario_name=Scenario_S1_Sats20_M500_T0.5d_dist0&amp;runlog=runlog_batch_20260427_191631.txt">All recorded runs</a><a href="runlog_batch_20260427_191631.txt">Run log</a></div>
+      </div>
+      <div class="reading-list scores">
+        <div class="reading-head"><span>Metric</span><span>Greedy-TP</span><span>SA-TP</span></div>
+          <details class="reading">
+            <summary><span class="measure"><b>TP</b><span>Task profit</span></span><span class="reading-value">2,568</span><strong class="reading-value">2,833</strong></summary>
+            <p><strong>Higher is better.</strong> The sum of the priorities of completed requests. Two schedules can complete the same number of requests yet earn different profits.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>TCR</b><span>Task completion rate</span></span><span class="reading-value">82.4%</span><strong class="reading-value">98.6%</strong></summary>
+            <p><strong>Higher is better.</strong> Completed requests divided by all requests. Greedy-TP completed 412 of 500 requests, while SA-TP completed 493.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>BD</b><span>Balance degree</span></span><strong class="reading-value">0.729</strong><span class="reading-value">0.623</span></summary>
+            <p><strong>Higher is better.</strong> This implementation compares each satellite’s scheduled observation time with the fleet average. A value of 1 indicates equal workloads. Read this alongside completion rate.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>TM</b><span>Timeliness</span></span><strong class="reading-value">0.423</strong><span class="reading-value">0.525</span></summary>
+            <p><strong>Lower is better.</strong> The average delay from the start of the planning horizon, expressed as a fraction of that horizon. An unserved request contributes a delay of 1.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>RT</b><span>Runtime</span></span><strong class="reading-value">11.112 s</strong><span class="reading-value">86.317 s</span></summary>
+            <p><strong>Lower is better.</strong> Elapsed scheduling time in the archived run. Compare times on the same hardware and with the same search budget.</p>
+          </details>
+      </div>
+    </div>
+    <div class="reading-view" id="tasks">
+      <div>
+        <h3>How much choice does each task have?</h3>
+        <p>The 4,035 access windows allow 558,639 candidate placements at one-second intervals. Yet three of the 500 requests have no feasible placement. An average alone hides this difference.</p>
+        <p class="note">Task flexibility and satellite congestion describe the instance before scheduling. Open a row for its definition.</p>
+      </div>
+      <div class="reading-list">
+        <div class="reading-head"><span>Task descriptor</span><span>Demo value</span></div>
+          <details class="reading">
+            <summary><span class="measure"><b>Γ<sub>ao</sub></b><span>Available opportunities</span></span><span class="reading-value">1,117.28</span></summary>
+            <p>Mean number of feasible observation placements per request. Several start times can belong to the same access window.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Γ<sub>oc</sub></b><span>Opportunity-constrained tasks</span></span><span class="reading-value">0.6%</span></summary>
+            <p>Share of requests with at most two feasible placements, including those with none.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Γ<sub>ti</sub></b><span>Task interference</span></span><span class="reading-value">3.08%</span></summary>
+            <p>Share of all request pairs with at least one conflict. Overlapping observations and insufficient time to change attitude can both cause conflicts.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Γ<sub>at</sub></b><span>Pairwise conflict severity</span></span><span class="reading-value">0.277%</span></summary>
+            <p>For each pair of tasks that can compete, divide the conflicting placement pairs by the comparable pairs. This is the mean of those ratios.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Γ<sub>te</sub></b><span>Task elasticity</span></span><span class="reading-value">54.28</span></summary>
+            <p>For each request, multiply the number of satellites that can observe it by the number of available windows. The average reflects flexibility across satellites and time.</p>
+          </details>
+      </div>
+    </div>
+    <div class="reading-view" id="satellites">
+      <div>
+        <h3>Where do requests compete?</h3>
+        <p>Conflicts affect 16 of the 20 satellites and occupy 18.38% of their combined timelines. The first figure measures how widely conflicts spread. The second measures how long they last.</p>
+        <p class="note">Conflicts arise when observations overlap or when the gap between them is too short for the satellite to turn.</p>
+      </div>
+      <div class="reading-list">
+        <div class="reading-head"><span>Satellite descriptor</span><span>Demo value</span></div>
+          <details class="reading">
+            <summary><span class="measure"><b>Λ<sub>oc</sub></b><span>Observation contention</span></span><span class="reading-value">0.690</span></summary>
+            <p>Time-weighted overlap between pairs of tasks, normalised by satellite timeline exposure. Several tasks competing at once contribute several pairs.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Λ<sub>cs</sub></b><span>Satellites with conflicts</span></span><span class="reading-value">80.0%</span></summary>
+            <p>Share of satellites with at least one conflict during the planning horizon. This measures how widely conflicts are spread.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Λ<sub>to</sub></b><span>Timeline overload</span></span><span class="reading-value">18.38%</span></summary>
+            <p>Share of the combined satellite timelines occupied by conflicts. Even if many satellites are affected, each conflict may be brief.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Λ<sub>ac</sub></b><span>Tasks per conflict</span></span><span class="reading-value">4.16</span></summary>
+            <p>Mean number of competing tasks on a satellite at a time step with a conflict.</p>
+          </details>
+          <details class="reading">
+            <summary><span class="measure"><b>Λ<sub>ed</sub></b><span>Excess demand</span></span><span class="reading-value">0.210</span></summary>
+            <p>Time-weighted demand above one task during conflict periods, measured relative to the peak excess demand.</p>
+          </details>
+      </div>
+    </div>
+    <details class="guide reproduce">
+      <summary>How to measure scenario difficulty</summary>
+      <p>The ten descriptors characterise task flexibility and satellite congestion separately. The values here refer to one instance. For a scenario, average each descriptor over its ten instances.</p>
+      <p>Run the analysis from the repository root with the default one-second grid. The pairwise comparisons can take several minutes. The detailed report and workbook are written to <code>output/</code>.</p>
+      <code id="analyse-command">python -c "from Characterisation.analyze_combined_conflict import main_analyze; main_analyze('docs/Scenario_S1_Sats20_M500_T0.5d_dist0.json')"</code>
+      <button class="copy" data-copy="analyse-command">Copy analysis command</button>
+    </details>
+  </section>
+  <section id="benchmark" class="wrap split catalogue">
+    <div>
+      <div class="eyebrow">Benchmark</div>
+      <h2>Scenario catalogue</h2>
+      <p>A scenario fixes the satellite fleet, task load, planning horizon and target distribution. Each has ten instances with different sets of requests.</p>
+      <details class="guide">
+        <summary>How to prepare shorter instances</summary>
+        <p>The standard archives cover seven days. Use the <a href="https://github.com/Ethan19YQ/EOS-Bench/blob/main/input/scenario_splitter.py">scenario splitter</a> to select a time interval and sample requests. Store the resulting <code>Scenario_*.json</code> files in <code>output/</code> for scheduling.</p>
+      </details>
+      <div class="families" role="group" aria-label="Scenario families">
+        <button data-family="standard" aria-pressed="true" aria-controls="family-standard">Standard scenarios<span>1,104</span></button>
+        <div class="group-label">Specific scenarios · 286</div>
+        <button data-family="capacity" aria-pressed="false" aria-controls="family-capacity">Resource capacity<span>120</span></button>
+        <button data-family="agility" aria-pressed="false" aria-controls="family-agility">Manoeuvrability<span>36</span></button>
+        <button data-family="orbits" aria-pressed="false" aria-controls="family-orbits">Orbital configuration<span>120</span></button>
+        <button data-family="cities" aria-pressed="false" aria-controls="family-cities">Real city targets<span>10</span></button>
+      </div>
+      <div class="links"><a href="https://huggingface.co/datasets/Ethan19YQ/EOS-Bench/tree/main">Browse dataset</a><a href="organize.jpg">Dataset diagram</a></div>
+    </div>
+    <div class="family-panels" aria-live="polite">
+      <article id="family-standard">
+        <h3>Standard scenarios</h3>
+        <div class="counts">1,104 scenarios · 11,040 instances</div>
+        <p>Each fleet and task configuration covers 12, 24, 72 and 168 hours, with both agile and non-agile platforms.</p>
+        <p>Global-Random distributes targets over land. Region-Clustered concentrates them in five regions, and Hybrid mixes the two.</p>
+        <div class="look-up" id="fleet-picker" hidden>
+          <label for="fleet">Satellites<select id="fleet"></select></label>
+          <div>Available request counts<output for="fleet" id="loads"></output></div>
+        </div>
+        <details class="guide">
+          <summary>Compare all ten constellation sizes</summary>
+          <p>Small constellations use real satellite orbits. Fleets of 50 or more satellites use Walker–Delta layouts.</p>
+          <table>
+            <thead><tr><th scope="col">Satellites</th><th scope="col">Requests per instance</th><th scope="col">Scenarios</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>10, 20, 30, 40, 50, 100</td><td>144</td></tr>
+              <tr><th scope="row">3</th><td>10, 50, 100, 200</td><td>96</td></tr>
+              <tr><th scope="row">5</th><td>50, 100, 200, 500</td><td>96</td></tr>
+              <tr><th scope="row">10</th><td>100, 200, 500, 1,000</td><td>96</td></tr>
+              <tr><th scope="row">20</th><td>100, 200, 500, 1,000</td><td>96</td></tr>
+              <tr><th scope="row">50</th><td>50, 100, 150, 200, 500</td><td>120</td></tr>
+              <tr><th scope="row">100</th><td>100, 300, 500, 1,000, 2,000</td><td>120</td></tr>
+              <tr><th scope="row">200</th><td>200, 500, 1,000, 1,500, 2,000</td><td>120</td></tr>
+              <tr><th scope="row">500</th><td>500, 1,000, 1,500, 2,000, 5,000</td><td>120</td></tr>
+              <tr><th scope="row">1,000</th><td>1,000, 2,000, 5,000, 10,000</td><td>96</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </article>
+      <article id="family-capacity">
+        <h3>Resource capacity</h3>
+        <div class="counts">120 scenarios · 1,200 instances</div>
+        <p>Compare energy and storage at 50% or 150% of nominal capacity, or mix the two with nominal satellites. All four settings below cover both platform types and the three synthetic target distributions.</p>
+        <table>
+          <thead><tr><th scope="col">Satellites</th><th scope="col">Requests</th><th scope="col">Horizon</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3</th><td>200</td><td>24 h</td></tr>
+            <tr><th scope="row">10</th><td>500</td><td>24 h</td></tr>
+            <tr><th scope="row">100</th><td>500</td><td>24 h</td></tr>
+            <tr><th scope="row">500</th><td>2,000</td><td>24 h</td></tr>
+          </tbody>
+        </table>
+        <p class="note">The high / nominal / low shares for mixed fleets are 20 / 60 / 20% (A), 25 / 50 / 25% (B) and 30 / 40 / 30% (C).</p>
+      </article>
+      <article id="family-agility">
+        <h3>Manoeuvrability</h3>
+        <div class="counts">36 scenarios · 360 instances</div>
+        <p>Compare three additional agility profiles for agile satellites across all three synthetic target distributions. The four slew rates correspond to the four angular ranges of the transition model.</p>
+        <table>
+          <thead><tr><th scope="col">Profile</th><th scope="col">Slew rates (°/s)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">High</th><td>3.00, 4.00, 5.00, 6.00</td></tr>
+            <tr><th scope="row">Low</th><td>0.75, 1.00, 1.25, 1.50</td></tr>
+            <tr><th scope="row">Limited</th><td>0.50, 0.67, 0.83, 1.00</td></tr>
+          </tbody>
+        </table>
+        <p class="note">The 24-hour satellite / request pairs are 3 / 200, 10 / 500, 100 / 500 and 500 / 2,000. Standard agility is the reference.</p>
+      </article>
+      <article id="family-orbits">
+        <h3>Orbital configuration</h3>
+        <div class="counts">120 scenarios · 1,200 instances</div>
+        <p>Vary the number of orbital planes while keeping the fleet size fixed. The two additional Walker–Delta layouts are shown as planes × satellites per plane.</p>
+        <table>
+          <thead><tr><th scope="col">Satellites</th><th scope="col">Requests</th><th scope="col">Few planes</th><th scope="col">Many planes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">50</th><td>100, 200</td><td>5 × 10</td><td>25 × 2</td></tr>
+            <tr><th scope="row">100</th><td>100, 300</td><td>4 × 25</td><td>20 × 5</td></tr>
+            <tr><th scope="row">200</th><td>100, 500</td><td>10 × 20</td><td>40 × 5</td></tr>
+            <tr><th scope="row">500</th><td>100, 1,000</td><td>10 × 50</td><td>50 × 10</td></tr>
+            <tr><th scope="row">1,000</th><td>100, 1,000</td><td>10 × 100</td><td>100 × 10</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Each pair of layouts uses the same tasks over 24 hours. Both platform types and all three synthetic target distributions are included.</p>
+      </article>
+      <article id="family-cities">
+        <h3>Real city targets</h3>
+        <div class="counts">10 scenarios · 100 instances</div>
+        <p>Each 24-hour instance contains 100 real targets drawn from national and first-level administrative capitals in GeoNames. Ten non-overlapping subsets cover 1,000 cities.</p>
+        <table>
+          <thead><tr><th scope="col">Satellites</th><th scope="col">Platform</th><th scope="col">Requests</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1, 3, 5, 10, 20</th><td>Agile</td><td>100</td></tr>
+            <tr><th scope="row">1, 3, 5, 10, 20</th><td>Non-agile</td><td>100</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Each of the five constellation sizes is evaluated on the same ten city subsets.</p>
+      </article>
+    </div>
+  </section>
+  <section class="wrap split algorithms" id="start">
+    <div>
+      <div class="eyebrow">Algorithms</div>
+      <h2>Run a solver</h2>
+      <p>Select a method to build a command. MIP and the four meta-heuristics each support three objectives. Together with four greedy rules and one trained policy, they give 20 configurations.</p>
+      <div role="group" aria-label="Select an algorithm">
+        <div class="group-label">Exact optimisation</div>
+        <div class="methods">
+          <button aria-pressed="false" data-solver="mip" data-info="Optimises over the generated candidate pool. Start with a small instance. The scheduler skips files labelled with more than 20 satellites." title="Mixed-integer programming">MIP</button>
+        </div>
+        <div class="group-label">Constructive heuristics</div>
+        <div class="methods">
+          <button aria-pressed="false" data-solver="profit_first" data-info="Prioritises high-profit observations." title="Profit-first greedy">Greedy-TP</button>
+          <button aria-pressed="false" data-solver="completion_first" data-info="Prioritises tasks with fewer feasible placements." title="Completion-first greedy">Greedy-TCR</button>
+          <button aria-pressed="false" data-solver="timeliness_first" data-info="Favours early observation opportunities." title="Timeliness-first greedy">Greedy-TM</button>
+          <button aria-pressed="false" data-solver="balance_first" data-info="Favours placements that spread the workload across satellites." title="Balance-first greedy">Greedy-BD</button>
+        </div>
+        <div class="group-label">Meta-heuristics</div>
+        <div class="methods">
+          <button aria-pressed="false" data-solver="sa" data-info="Explores local changes and sometimes accepts a worse schedule to escape a local optimum." title="Simulated annealing">SA</button>
+          <button aria-pressed="false" data-solver="ga" data-info="Evolves a population of schedules through selection, crossover and mutation." title="Genetic algorithm">GA</button>
+          <button aria-pressed="false" data-solver="aco" data-info="Builds schedules using pheromone trails and heuristic preferences." title="Ant colony optimisation">ACO</button>
+          <button aria-pressed="true" data-solver="alns" data-info="Removes and reinserts tasks, adapting the choice of operators to their past performance." title="Adaptive large neighbourhood search">ALNS</button>
+        </div>
+        <div class="group-label">Reinforcement learning</div>
+        <div class="methods">
+          <button aria-pressed="false" data-solver="ppo" data-info="Evaluates a profit-trained policy. The scheduler skips evaluation if the model is missing." title="Proximal policy optimisation (PPO)">PPO</button>
+        </div>
+      </div>
+    </div>
+    <div class="terminal">
+      <h3 id="method-title">Adaptive large neighbourhood search</h3>
+      <p class="note" id="method-info">Removes and reinserts tasks, adapting the choice of operators to their past performance.</p>
+      <div id="objective">
+        <div class="group-label">Objective</div>
+        <div class="choices" role="group" aria-label="Objective">
+          <button aria-pressed="true" data-weights="1 0 0 0">TP</button>
+          <button aria-pressed="false" data-weights="0 1 0 0">TCR</button>
+          <button aria-pressed="false" data-weights="0.25 0.25 0.25 0.25">ALL</button>
+        </div>
+        <p id="objective-info" class="note">Maximise total task profit.</p>
+      </div>
+      <div id="training" hidden>
+        <p class="note">Expected checkpoint: <code>output/models/ppo_model_p1_c0_t0_b0.pt</code></p>
+        <details><summary>Train the policy first</summary>
+          <p class="note">Place separate training JSON files in <code>output/train_instances/</code>.</p>
+          <code id="train-command">python main_scheduler.py --algos ppo --rl_train --rl_episodes 5000 --skip_rl_test --workers_rl 1</code>
+          <button class="copy" data-copy="train-command">Copy training command</button>
+        </details>
+      </div>
+      <div class="fields">
+        <label>Scenario directory
+          <select id="source"><option value="docs">Demo · 20 satellites</option><option value="output">Local · output/</option></select>
+        </label>
+        <label>Cloud obstruction
+          <select id="cloud"><option value="0">Off</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option></select>
+        </label>
+      </div>
+      <p id="cloud-info" class="note" hidden>The cloud mask is applied after planning. Blocked acquisitions earn no profit and do not count as completed tasks.</p>
+      <div class="snippet">
+        <div class="label"><span id="variant">ALNS-TP</span><button class="copy" data-copy="command">Copy command</button></div>
+        <code id="command" aria-live="polite">python main_scheduler.py --scenario_dir docs --algos alns --weights 1 0 0 0 --workers_other 1</code>
+      </div>
+      <p class="note">Run from the repository root after <a href="https://github.com/Ethan19YQ/EOS-Bench#readme">installation</a>. Plans and run logs are saved under <code>output/schedules/</code>.</p>
+    </div>
+  </section>
+  <section class="wrap split" id="cite">
+    <div>
+      <div class="eyebrow">Research</div>
+      <h2>Cite EOS-Bench</h2>
+      <p class="paper-title">EOS-Bench: A Comprehensive Benchmark for Earth Observation Satellite Scheduling</p>
+      <p>Qian Yin et al.<br>Accepted for publication in <em>Progress in Aerospace Sciences</em>.</p>
+      <p class="note">Preprint: <a href="https://arxiv.org/abs/2604.25782">arXiv:2604.25782</a> (2026)</p>
+      <details class="guide"><summary>Show preprint BibTeX</summary><pre id="bib">@misc{yin2026eosbench,
+  title={{EOS-Bench}: A Comprehensive Benchmark for Earth Observation Satellite Scheduling},
+  author={Qian Yin and Jiaxing Li and Jiaqi Cheng and Qizhang Luo and Annalisa Riccardi and Abhijit Chatterjee and Rafael Vazquez and Carlo Novara and Michalis Mavrovouniotis and Ponnuthurai Nagaratnam Suganthan and Shengzhou Bai and Xiaoxuan Hu and Lining Xing and Ming Xu and Shuang Li and Zixuan Zheng and Xin Shen and Xiaoyu Chen and Yi Gu and Yanjie Song and Witold Pedrycz and Evan L. Kramer and Laio Oriel Seman and Cletah Shoko and Guohua Wu and Xinwei Wang},
+  year={2026},
+  eprint={2604.25782},
+  archivePrefix={arXiv},
+  primaryClass={cs.NI},
+  note={Accepted for publication in Progress in Aerospace Sciences},
+  url={https://arxiv.org/abs/2604.25782}
+}</pre><button class="copy" data-copy="bib">Copy BibTeX</button></details>
+    </div>
+    <div id="cited-by">
+      <h3>Cited by</h3>
+      <p class="note">7 works citing the preprint · <a href="https://openalex.org/works/W7157833827">OpenAlex</a> · 22 December 2026</p>
+      <ol class="papers">
+        <li>
+          <a href="https://arxiv.org/abs/2612.07180">AgentEOS-Bench: Benchmarking LLM Agents for Multi-Satellite Earth Observation Scheduling</a>
+          <p>Yu Yan et al. · arXiv:2612.07180</p>
+        </li>
+        <li>
+          <a href="https://aclanthology.org/2026.aacl-long.72/">AstroAgentBench: Evaluating Agentic Planning on Space Mission Planning Tasks</a>
+          <p>Weiyi Wang et al. · IJCNLP–AACL 2026</p>
+        </li>
+      </ol>
+      <details class="more-papers">
+        <summary>Five more citing papers</summary>
+        <ol class="papers" start="3">
+        <li>
+          <a href="https://doi.org/10.1016/j.swevo.2026.102592">Deep reinforcement learning-guided genetic meta-control for dynamic satellite task planning problem</a>
+          <p>Zhongxiang Chang et al. · Swarm and Evolutionary Computation</p>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1016/j.eswa.2026.134535">Emergent collaborative scheduling in satellite swarms: A distributed multi-agent reinforcement learning approach with adaptive experience evolution</a>
+          <p>Qing Yang et al. · Expert Systems with Applications</p>
+        </li>
+        <li>
+          <a href="https://doi.org/10.67317/ijmsrt26aug175">Reproducible Baselines and Execution Verification for Earth Observation Satellite Constellation Scheduling</a>
+          <p>Tubolayefa Warekuromor · International Journal of Modern Science and Research Technology</p>
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/2608.14789">Task-Driven Three-Layer Distributed Scheduling for Emergency Earth Observation in Large Low-Earth-Orbit Constellations</a>
+          <p>Qian Yin et al. · arXiv:2608.14789</p>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1016/j.asr.2026.07.098">Routine scheduling of a multi-beam data relay satellite with mixed request modes and coupled beams</a>
+          <p>Qian Yin et al. · Advances in Space Research</p>
+        </li>
+        </ol>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#top">EOS-Bench</a>
+  <span>Code: MIT &nbsp;·&nbsp; Data: CC BY 4.0 &nbsp;·&nbsp; Map: Natural Earth</span>
+</footer>
+</body>
+</html>
