@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EOS-Bench · Mission explorer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="comparison.css">
+<link rel="stylesheet" href="difficulty.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="EOS-Bench home">
+      <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <circle cx="21" cy="21" r="12.5" stroke="currentColor" stroke-width="2.8"/>
+        <ellipse cx="21" cy="21" rx="21" ry="6" transform="rotate(-36 21 21)" stroke="#5ee2c5" stroke-width="2.6"/>
+        <circle cx="36" cy="9" r="3" fill="#5ee2c5"/>
+      </svg>EOS-Bench
+    </a>
+    <nav id="nav"></nav>
+    <div class="actions">
+      <button id="lang" class="subtle"></button>
+      <button id="export"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="loadStatus" role="status" aria-live="polite">Loading scenarios… / 正在读取场景…</div>
+  <div id="audit" role="status" hidden></div>
+  <div class="intro"><div><h1 id="title"></h1><div id="meta"></div></div>
+    <div class="selectors">
+      <label id="scenePicker"><span id="sceneLabel"></span><select id="scenarioPick"></select></label>
+      <label id="picker"><span id="planLabel"></span><select id="plan"></select></label>
+    </div>
+  </div>
+  <section id="orbit" hidden>
+    <div class="panel stage">
+      <div id="scene">
+        <canvas id="earth"></canvas>
+        <div id="hud"><div id="date"></div><div><time id="clock"></time> <span>UTC</span></div><div id="live"></div></div>
+        <div id="tools"></div>
+        <div id="focus" hidden></div>
+        <div id="legend"></div>
+      </div>
+      <div id="transport">
+        <div class="control"><button id="play"></button><select id="speed">
+          <option>1×</option><option>10×</option><option selected>60×</option><option>300×</option><option>900×</option>
+        </select></div>
+        <div id="strip"><div id="hist"></div>
+          <input id="cursor" type="range" min="0" step="1" value="0">
+          <div id="ticks"></div>
+        </div>
+      </div>
+    </div>
+    <aside><div id="score" class="panel pad"></div><div class="panel fleet">
+      <div id="fleetHead"></div><div id="loads"></div></div></aside>
+  </section>
+  <section id="other" hidden></section>
+  <footer id="foot"></footer>
+</main>
+<dialog id="detail"></dialog>
+<div id="tip" hidden></div>
+<script src="data/catalog.js"></script>
+<script src="globe.js"></script>
+<script src="comparison.js"></script>
+<script src="difficulty.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

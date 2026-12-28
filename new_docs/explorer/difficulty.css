@@ -1,0 +1,62 @@
+.selectors,.dsHead,.dsKeys,.dsKey,.dsToggle,.dsGroup h2,.dsText h3,.dsMeasure{display:flex;align-items:center}
+.selectors{gap:14px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.selectors label,.selectors #picker{display:grid;gap:5px;min-width:0}
+.selectors label>span{font-size:.8rem;color:var(--muted)}
+.selectors select,.selectors #plan{min-width:0;width:100%;max-width:260px;font-size:.94rem;height:42px;font-weight:550;margin-top:0}
+#scenePicker select{border-color:#327066}
+.dsRoot{--soft:#182538;--ref:#ffb969}
+.dsHead,.dsKeys{flex-wrap:wrap;gap:14px}
+.dsHead{justify-content:space-between}
+.dsKeys{gap:10px;margin:0 0 18px}
+.dsHead{margin-bottom:14px}
+.dsKey{gap:11px;font-size:.94rem;font-weight:600;color:var(--ink);padding:9px 15px;background:var(--paper);text-align:left}
+.dsKey:hover{border-color:var(--ds)}
+.dsKey b{font:600 .94rem var(--mono);min-width:32px;text-align:center;padding:7px 4px;color:var(--ds);border:1px solid currentColor;border-radius:7px}
+.dsKey small{display:block;color:var(--muted);font-size:.81rem;margin-top:3px;font-weight:400}
+.dsToggle{padding:4px;background:#101925;border:1px solid var(--line);border-radius:10px}
+.dsToggle button{background:transparent;border:none;min-height:32px;color:var(--muted)}
+.dsToggle button[aria-pressed=true]{color:var(--ink);background:#25384f}
+.dsNote,.dsNotice{font-size:.84rem;line-height:1.6;margin:4px 0 0;color:var(--muted)}
+.dsNotice{color:var(--orange)}
+.dsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.dsGroup{padding:0 clamp(16px,1.5vw,26px)}
+.dsGroup h2{gap:10px;min-height:62px}
+.dsGroup h2 svg{color:var(--aqua)}.dsGroup:nth-child(2) h2 svg{color:var(--blue)}
+.dsLine{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:22px;border-top:1px solid var(--line);padding:16px 0;min-height:109px}
+.dsSymbol{display:inline-block;color:var(--blue);font:1rem var(--mono);min-width:44px;text-align:left;font-weight:normal;flex:none}
+.dsSymbol sub{font-size:.78rem}
+.dsText h3{line-height:1.35}.dsText p{font-size:.82rem;line-height:1.48;margin-top:5px;color:var(--muted)}
+.dsBars{text-align:right}.dsMeasure{gap:9px;justify-content:flex-end;line-height:1.8}
+.dsMeasure em{font:normal .81rem var(--mono);color:var(--ds)}
+.dsMeasure span{height:7px;border-radius:4px;background:#233349;flex:1;overflow:hidden}
+.dsMeasure i{display:block;height:100%;background:var(--ds);border-radius:4px}
+.dsMeasure b{min-width:88px;font:600 .97rem var(--mono);color:var(--ds)}
+.dsScroll{overflow:auto}.dsNumbers table{width:100%;min-width:510px;border-collapse:collapse}
+.dsNumbers :is(th,td){position:static;padding:12px 22px;text-align:right;white-space:nowrap;color:var(--ink);font-size:.93rem;background:none;border-bottom:1px solid var(--line);font-weight:500}
+.dsNumbers th:first-child{text-align:left}
+.dsNumbers .dsKey{margin-left:auto;background:transparent;border:1px solid transparent;padding:5px}
+.dsNumbers .dsKey:hover{border-color:var(--ds)}
+.dsNumbers td{font-family:var(--mono)}
+.dsNumbers tr th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+.dsNumbers tbody tr:hover td{background:#1c2b40}
+#loadStatus{margin-top:15px;padding:12px 18px;border-radius:10px;background:var(--paper);color:var(--aqua)}
+#loadStatus.loadError{color:var(--orange)}
+.dsNumbers .dsSection{color:var(--muted);background:var(--soft);font-size:.85rem}
+@media(max-width:1260px){
+  nav{gap:10px}nav button{font-size:.88rem;gap:5px}.bar{gap:10px}
+  .dsLine{gap:14px}.dsText h3{font-size:.94rem}
+}
+@media(max-width:1100px){
+  .dsGrid{grid-template-columns:minmax(0,1fr)}.dsLine{min-height:94px}
+  .intro{flex-wrap:wrap}.selectors{justify-content:flex-start}
+  nav svg{display:none}
+}
+@media(max-width:750px){
+  .selectors{margin-top:12px;gap:9px;width:100%}.selectors label{flex:1}
+  .selectors #picker span{display:block;margin-bottom:0}
+  .selectors select,.selectors #plan{font-size:.84rem;max-width:none;padding-left:8px;padding-right:24px;background-position:right 6px center}
+  .dsHead{gap:12px}.dsKeys{gap:14px}.dsKey{font-size:.86rem;gap:6px}
+  .dsLine{display:block}.dsBars{margin-top:10px}.dsNumbers tr th:first-child{padding:10px;max-width:145px;white-space:normal}.dsKey{padding:7px 10px}.dsNote{font-size:.8rem}
+  .dsNumbers :is(th,td){padding:10px 14px}.dsToggle button{font-size:.84rem}
+  nav{overflow:auto;justify-content:space-between;gap:8px}nav button{font-size:.81rem}
+}
