@@ -10,7 +10,7 @@
 <tr>
     <td colspan="2" align="center">
         <b>Visualisation</b>
-        <img src="./docs/visualisation.gif" width="100%" alt=""/>
+        <img src="./new_docs/visualisation.gif" width="100%" alt=""/>
         <br/>
         ✨ <b>Interactive 3D Demo:</b> <a href="https://ethan19yq.github.io/EOS-Bench/cesium_viewer.html?scenario_name=Scenario_S1_Sats20_M500_T0.5d_dist0&runlog=runlog_batch_20260427_191631.txt">Click here to view the live schedule demo!</a> ✨
     </td>
