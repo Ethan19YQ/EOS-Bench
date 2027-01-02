@@ -687,15 +687,16 @@ If you find **EOS-Bench** or the accompanying dataset helpful for your research,
 
 ### BibTeX
 ```bibtex
-@misc{yin2026eosbench,
-      title={EOS-Bench: A Comprehensive Benchmark for Earth Observation Satellite Scheduling}, 
-      author={Qian Yin and Jiaxing Li and Jiaqi Cheng and Qizhang Luo and Annalisa Riccardi and Abhijit Chatterjee and Rafael Vazquez and Carlo Novara and Michalis Mavrovouniotis and Ponnuthurai Nagaratnam Suganthan and Shengzhou Bai and Xiaoxuan Hu and Lining Xing and Ming Xu and Shuang Li and Zixuan Zheng and Xin Shen and Xiaoyu Chen and Yi Gu and Yanjie Song and Witold Pedrycz and Evan L. Kramer and Laio Oriel Seman and Cletah Shoko and Guohua Wu and Xinwei Wang},
-      year={2026},
-      eprint={2604.25782},
-      archivePrefix={arXiv},
-      primaryClass={cs.NI},
-      url={https://arxiv.org/abs/2604.25782}
-}
+@article{YIN2027101273,
+title = {EOS-Bench: A comprehensive benchmark for Earth observation satellite scheduling},
+journal = {Progress in Aerospace Sciences},
+volume = {168},
+pages = {101273},
+year = {2027},
+issn = {0376-0421},
+doi = {https://doi.org/10.1016/j.paerosci.2026.101273},
+url = {https://www.sciencedirect.com/science/article/pii/S0376042126000990},
+author = {Qian Yin and Jiaxing Li and Jiaqi Cheng and Qizhang Luo and Annalisa Riccardi and Abhijit Chatterjee and Rafael Vazquez and Carlo Novara and Michalis Mavrovouniotis and Ponnuthurai Nagaratnam Suganthan and Shengzhou Bai and Xiaoxuan Hu and Lining Xing and Ming Xu and Shuang Li and Zixuan Zheng and Xin Shen and Xiaoyu Chen and Yi Gu and Yanjie Song and Witold Pedrycz and Evan L. Kramer and Laio Oriel Seman and Cletah Shoko and Guohua Wu and Xinwei Wang}
 ```
 ---
 
