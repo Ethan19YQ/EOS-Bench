@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software or dataset, please cite it as below."
+message: "If you use the EOS-Bench software or dataset, please cite the following paper."
 authors:
   - family-names: "Yin"
     given-names: "Qian"
@@ -55,11 +55,10 @@ authors:
     given-names: "Xinwei"
 title: "EOS-Bench: A Comprehensive Benchmark for Earth Observation Satellite Scheduling"
 version: 1.0.0
-doi: "" 
 date-released: 2026-04-27
 url: "https://github.com/Ethan19YQ/EOS-Bench"
 preferred-citation:
-  type: misc
+  type: article
   authors:
     - family-names: "Yin"
       given-names: "Qian"
@@ -113,7 +112,11 @@ preferred-citation:
       given-names: "Guohua"
     - family-names: "Wang"
       given-names: "Xinwei"
-  title: "EOS-Bench: A Comprehensive Benchmark for Earth Observation Satellite Scheduling"
-  year: 2026
-  publisher: "arXiv"
-  url: "https://arxiv.org/abs/2604.25782"
+  title: "EOS-Bench: A comprehensive benchmark for Earth observation satellite scheduling"
+  journal: "Progress in Aerospace Sciences"
+  volume: 168
+  start: "101273"
+  year: 2027
+  issn: "0376-0421"
+  doi: "10.1016/j.paerosci.2026.101273"
+  url: "https://www.sciencedirect.com/science/article/pii/S0376042126000990"
