@@ -38,8 +38,8 @@
         <p class="subtitle">Earth observation satellite scheduling</p>
         <p>Compare scheduling algorithms on shared satellite constellations, observation requests and access windows.</p>
         <div class="links">
-          <a class="btn primary" href="cesium_viewer.html?scenario_name=Scenario_S1_Sats20_M500_T0.5d_dist0&amp;runlog=runlog_batch_20260427_191631.txt"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1v14l12-7z"/></svg>View 3D demo</a>
-          <a class="btn" href="https://arxiv.org/abs/2604.25782"><svg width="18" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM11 1v5h5M5 10h8M5 14h6"/></svg>Read paper</a>
+          <a class="btn primary" href="explorer/index.html#orbit"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1v14l12-7z"/></svg>Open mission explorer</a>
+          <a class="btn" href="https://doi.org/10.1016/j.paerosci.2026.101273"><svg width="18" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM11 1v5h5M5 10h8M5 14h6"/></svg>Read paper</a>
         </div>
       </div>
       <figure>
@@ -56,23 +56,24 @@
   </div>
   <section class="wrap split" id="demo">
     <div>
-      <div class="eyebrow">Demo instance</div>
+      <div class="eyebrow">Interactive demo</div>
       <h2>A 12-hour schedule</h2>
-      <p>How many of 500 requests can 20 satellites observe in 12 hours? The profit-first greedy schedule completes 412. The timeline shows observation starts for six of the satellites.</p>
+      <p>Explore 20 satellites with 200 or 500 requests and 20 schedules per instance. In the 500-request instance, the profit-first greedy solver schedules 317 observations. The timeline shows when the six busiest satellites start imaging.</p>
       <div class="links">
-        <a href="gantt_viewer.html?schedule=scheduler_Scenario_S1_Sats20_M500_T0.5d_dist0_c2_profit_first_implicit.json">Full Gantt chart</a>
-        <a href="#analysis">Explore the results</a>
-        <a href="Scenario_S1_Sats20_M500_T0.5d_dist0.json" download>Demo JSON (63 MB)</a>
+        <a href="explorer/index.html#timeline">Gantt chart</a>
+        <a href="explorer/index.html#tasks">Task details</a>
+        <a href="explorer/index.html#compare">Compare plans</a>
+        <a href="explorer/index.html#difficulty">Scenario difficulty</a>
       </div>
     </div>
-    <div class="timeline" role="img" aria-label="Observation start times for six satellites from the published profit-first schedule.">
+    <div class="timeline" role="img" aria-label="Observation start times for six satellites from the 500-request Greedy-TP schedule.">
       <div class="label">Observation starts <span>18 Nov 2025 · UTC</span></div>
-          <div class="lane"><span>TERRASAR-X</span><div><i style="left:31.89%" title="M104"></i><i style="left:31.07%" title="M177"></i><i style="left:59.83%" title="M018"></i><i style="left:5.99%" title="M334"></i><i style="left:4.52%" title="M406"></i><i style="left:55.09%" title="M380"></i><i style="left:21.77%" title="M078"></i><i style="left:19.62%" title="M287"></i><i style="left:20.37%" title="M459"></i><i style="left:6.38%" title="M074"></i><i style="left:18.99%" title="M294"></i><i style="left:72.99%" title="M119"></i><i style="left:56.06%" title="M290"></i><i style="left:18.87%" title="M211"></i><i style="left:18.81%" title="M082"></i><i style="left:35.32%" title="M386"></i><i style="left:56.45%" title="M315"></i><i style="left:30.01%" title="M272"></i><i style="left:5.63%" title="M392"></i><i style="left:28.85%" title="M229"></i><i style="left:19.20%" title="M081"></i><i style="left:18.53%" title="M430"></i><i style="left:7.23%" title="M185"></i><i style="left:17.51%" title="M274"></i><i style="left:5.27%" title="M375"></i><i style="left:9.04%" title="M367"></i><i style="left:47.91%" title="M460"></i><i style="left:7.58%" title="M439"></i><i style="left:19.15%" title="M174"></i><i style="left:33.74%" title="M259"></i><i style="left:73.41%" title="M296"></i><i style="left:32.60%" title="M423"></i><i style="left:47.16%" title="M102"></i><i style="left:6.33%" title="M421"></i><i style="left:30.86%" title="M247"></i><i style="left:60.47%" title="M159"></i><i style="left:46.92%" title="M397"></i><i style="left:55.86%" title="M283"></i><i style="left:33.23%" title="M374"></i><i style="left:73.07%" title="M215"></i><i style="left:7.31%" title="M411"></i><i style="left:29.50%" title="M178"></i><i style="left:46.86%" title="M267"></i><i style="left:73.26%" title="M008"></i><i style="left:86.21%" title="M134"></i><i style="left:86.11%" title="M005"></i><i style="left:85.99%" title="M234"></i><i style="left:72.94%" title="M347"></i><i style="left:45.17%" title="M487"></i><i style="left:47.32%" title="M251"></i><i style="left:41.99%" title="M450"></i><i style="left:94.64%" title="M265"></i><i style="left:43.65%" title="M114"></i><i style="left:46.78%" title="M076"></i></div></div>
-          <div class="lane"><span>YAOGAN 21</span><div><i style="left:10.73%" title="M297"></i><i style="left:7.64%" title="M230"></i><i style="left:63.02%" title="M413"></i><i style="left:49.84%" title="M341"></i><i style="left:30.56%" title="M499"></i><i style="left:36.42%" title="M467"></i><i style="left:7.28%" title="M370"></i><i style="left:11.42%" title="M125"></i><i style="left:56.66%" title="M052"></i><i style="left:5.44%" title="M124"></i><i style="left:8.68%" title="M169"></i><i style="left:9.06%" title="M175"></i><i style="left:7.78%" title="M084"></i><i style="left:23.82%" title="M394"></i><i style="left:5.94%" title="M257"></i><i style="left:23.00%" title="M331"></i><i style="left:82.97%" title="M463"></i><i style="left:10.06%" title="M036"></i><i style="left:37.92%" title="M116"></i><i style="left:49.64%" title="M330"></i><i style="left:49.92%" title="M493"></i><i style="left:23.94%" title="M039"></i><i style="left:19.91%" title="M319"></i><i style="left:48.89%" title="M064"></i><i style="left:74.49%" title="M302"></i><i style="left:24.19%" title="M276"></i><i style="left:51.01%" title="M277"></i><i style="left:32.85%" title="M250"></i><i style="left:62.12%" title="M187"></i><i style="left:43.83%" title="M095"></i><i style="left:18.79%" title="M470"></i><i style="left:21.92%" title="M324"></i><i style="left:19.74%" title="M431"></i><i style="left:49.35%" title="M309"></i><i style="left:22.83%" title="M212"></i><i style="left:35.51%" title="M455"></i><i style="left:24.59%" title="M408"></i><i style="left:30.89%" title="M292"></i><i style="left:45.95%" title="M201"></i><i style="left:43.72%" title="M213"></i><i style="left:62.90%" title="M056"></i><i style="left:50.66%" title="M080"></i><i style="left:38.21%" title="M422"></i><i style="left:61.62%" title="M270"></i></div></div>
-          <div class="lane"><span>WORLDVIEW-1</span><div><i style="left:31.46%" title="M219"></i><i style="left:19.24%" title="M426"></i><i style="left:5.84%" title="M491"></i><i style="left:46.58%" title="M360"></i><i style="left:26.51%" title="M065"></i><i style="left:99.06%" title="M383"></i><i style="left:85.64%" title="M173"></i><i style="left:18.41%" title="M419"></i><i style="left:40.38%" title="M197"></i><i style="left:5.71%" title="M011"></i><i style="left:44.76%" title="M172"></i><i style="left:31.95%" title="M483"></i><i style="left:17.49%" title="M240"></i><i style="left:16.30%" title="M210"></i><i style="left:32.15%" title="M155"></i><i style="left:85.85%" title="M108"></i><i style="left:59.33%" title="M020"></i><i style="left:59.24%" title="M110"></i><i style="left:31.35%" title="M323"></i><i style="left:13.37%" title="M326"></i><i style="left:16.83%" title="M181"></i><i style="left:18.13%" title="M440"></i><i style="left:32.06%" title="M303"></i><i style="left:41.66%" title="M227"></i><i style="left:7.01%" title="M396"></i><i style="left:32.64%" title="M198"></i><i style="left:4.88%" title="M228"></i><i style="left:1.01%" title="M474"></i><i style="left:5.46%" title="M356"></i></div></div>
-          <div class="lane"><span>ZIYUAN 3-2</span><div><i style="left:17.55%" title="M497"></i><i style="left:50.36%" title="M479"></i><i style="left:7.64%" title="M042"></i><i style="left:6.89%" title="M468"></i><i style="left:8.51%" title="M138"></i><i style="left:6.06%" title="M377"></i><i style="left:5.92%" title="M158"></i><i style="left:56.12%" title="M086"></i><i style="left:6.31%" title="M263"></i><i style="left:10.22%" title="M021"></i><i style="left:4.45%" title="M381"></i><i style="left:24.14%" title="M139"></i><i style="left:83.45%" title="M477"></i><i style="left:50.41%" title="M365"></i><i style="left:90.19%" title="M295"></i><i style="left:23.06%" title="M190"></i><i style="left:19.47%" title="M188"></i><i style="left:19.71%" title="M049"></i><i style="left:10.56%" title="M278"></i><i style="left:24.66%" title="M395"></i><i style="left:18.04%" title="M153"></i><i style="left:77.22%" title="M002"></i><i style="left:49.53%" title="M223"></i><i style="left:6.55%" title="M157"></i><i style="left:37.42%" title="M137"></i><i style="left:50.10%" title="M099"></i><i style="left:50.19%" title="M128"></i><i style="left:51.09%" title="M484"></i><i style="left:29.98%" title="M465"></i><i style="left:17.28%" title="M368"></i><i style="left:18.24%" title="M067"></i><i style="left:69.10%" title="M141"></i><i style="left:22.91%" title="M025"></i><i style="left:69.77%" title="M111"></i><i style="left:44.14%" title="M083"></i><i style="left:50.31%" title="M363"></i><i style="left:30.31%" title="M030"></i><i style="left:69.21%" title="M252"></i><i style="left:56.41%" title="M058"></i><i style="left:36.33%" title="M193"></i></div></div>
-          <div class="lane"><span>CARTOSAT-2C</span><div><i style="left:5.57%" title="M221"></i><i style="left:7.63%" title="M246"></i><i style="left:66.94%" title="M150"></i><i style="left:4.21%" title="M445"></i><i style="left:22.38%" title="M097"></i><i style="left:4.78%" title="M435"></i><i style="left:55.64%" title="M120"></i><i style="left:3.81%" title="M220"></i><i style="left:17.52%" title="M100"></i><i style="left:7.72%" title="M241"></i><i style="left:7.92%" title="M143"></i><i style="left:5.97%" title="M261"></i><i style="left:3.19%" title="M136"></i><i style="left:5.28%" title="M054"></i><i style="left:15.19%" title="M407"></i><i style="left:20.34%" title="M218"></i><i style="left:18.82%" title="M401"></i><i style="left:61.86%" title="M388"></i><i style="left:22.09%" title="M066"></i><i style="left:15.71%" title="M378"></i><i style="left:20.47%" title="M441"></i><i style="left:21.03%" title="M405"></i><i style="left:21.45%" title="M050"></i><i style="left:34.72%" title="M462"></i><i style="left:93.14%" title="M204"></i><i style="left:61.67%" title="M389"></i><i style="left:27.52%" title="M171"></i><i style="left:93.30%" title="M488"></i><i style="left:53.85%" title="M156"></i></div></div>
-          <div class="lane"><span>SKYSAT-C2</span><div><i style="left:32.94%" title="M043"></i><i style="left:10.42%" title="M047"></i><i style="left:49.35%" title="M475"></i><i style="left:7.34%" title="M293"></i><i style="left:62.04%" title="M041"></i><i style="left:8.10%" title="M369"></i><i style="left:46.06%" title="M358"></i><i style="left:9.47%" title="M206"></i><i style="left:10.09%" title="M313"></i><i style="left:32.47%" title="M255"></i><i style="left:11.68%" title="M092"></i><i style="left:22.68%" title="M072"></i><i style="left:33.30%" title="M352"></i><i style="left:35.69%" title="M307"></i><i style="left:32.83%" title="M432"></i><i style="left:11.03%" title="M176"></i><i style="left:75.87%" title="M090"></i><i style="left:32.18%" title="M429"></i><i style="left:24.08%" title="M217"></i><i style="left:35.90%" title="M249"></i><i style="left:20.10%" title="M203"></i><i style="left:10.21%" title="M269"></i><i style="left:32.75%" title="M316"></i><i style="left:7.72%" title="M348"></i><i style="left:18.58%" title="M149"></i><i style="left:7.44%" title="M322"></i><i style="left:19.64%" title="M063"></i><i style="left:22.94%" title="M068"></i><i style="left:23.34%" title="M109"></i><i style="left:23.70%" title="M415"></i><i style="left:20.95%" title="M180"></i><i style="left:36.67%" title="M446"></i><i style="left:36.36%" title="M412"></i><i style="left:61.80%" title="M301"></i><i style="left:19.27%" title="M101"></i><i style="left:44.19%" title="M144"></i><i style="left:62.75%" title="M434"></i></div></div>
+      <div class="lane"><span>DEIMOS-2</span><div><i style="left:0.000%" title="M185"></i><i style="left:0.549%" title="M119"></i><i style="left:1.303%" title="M158"></i><i style="left:1.493%" title="M285"></i><i style="left:1.690%" title="M377"></i><i style="left:2.174%" title="M136"></i><i style="left:2.780%" title="M244"></i><i style="left:3.315%" title="M497"></i><i style="left:4.822%" title="M040"></i><i style="left:8.500%" title="M051"></i><i style="left:16.498%" title="M257"></i><i style="left:16.931%" title="M030"></i><i style="left:17.986%" title="M461"></i><i style="left:23.266%" title="M112"></i><i style="left:23.361%" title="M193"></i><i style="left:24.667%" title="M047"></i><i style="left:24.759%" title="M212"></i><i style="left:28.556%" title="M348"></i><i style="left:28.750%" title="M322"></i><i style="left:28.796%" title="M062"></i><i style="left:41.852%" title="M115"></i><i style="left:48.634%" title="M004"></i></div></div>
+      <div class="lane"><span>ZIYUAN 3-2</span><div><i style="left:0.160%" title="M042"></i><i style="left:0.340%" title="M216"></i><i style="left:0.426%" title="M087"></i><i style="left:0.840%" title="M054"></i><i style="left:1.134%" title="M138"></i><i style="left:2.493%" title="M219"></i><i style="left:3.748%" title="M170"></i><i style="left:4.690%" title="M311"></i><i style="left:7.877%" title="M199"></i><i style="left:10.532%" title="M197"></i><i style="left:13.523%" title="M379"></i><i style="left:14.044%" title="M344"></i><i style="left:17.123%" title="M362"></i><i style="left:17.532%" title="M123"></i><i style="left:17.669%" title="M360"></i><i style="left:17.734%" title="M466"></i><i style="left:22.104%" title="M226"></i><i style="left:24.190%" title="M370"></i><i style="left:29.208%" title="M405"></i><i style="left:35.840%" title="M470"></i><i style="left:48.954%" title="M489"></i><i style="left:53.597%" title="M415"></i></div></div>
+      <div class="lane"><span>WORLDVIEW-1</span><div><i style="left:0.000%" title="M491"></i><i style="left:0.919%" title="M450"></i><i style="left:1.238%" title="M396"></i><i style="left:4.988%" title="M242"></i><i style="left:5.039%" title="M126"></i><i style="left:5.417%" title="M148"></i><i style="left:7.095%" title="M460"></i><i style="left:10.329%" title="M210"></i><i style="left:11.317%" title="M240"></i><i style="left:11.956%" title="M440"></i><i style="left:13.694%" title="M048"></i><i style="left:14.118%" title="M380"></i><i style="left:14.301%" title="M353"></i><i style="left:14.389%" title="M387"></i><i style="left:17.843%" title="M264"></i><i style="left:27.299%" title="M271"></i><i style="left:30.926%" title="M003"></i><i style="left:31.176%" title="M239"></i><i style="left:31.435%" title="M179"></i><i style="left:31.644%" title="M152"></i><i style="left:31.799%" title="M321"></i></div></div>
+      <div class="lane"><span>DEIMOS-1</span><div><i style="left:0.447%" title="M232"></i><i style="left:4.294%" title="M365"></i><i style="left:4.352%" title="M479"></i><i style="left:4.525%" title="M238"></i><i style="left:6.007%" title="M196"></i><i style="left:8.079%" title="M397"></i><i style="left:8.176%" title="M267"></i><i style="left:8.391%" title="M302"></i><i style="left:9.947%" title="M421"></i><i style="left:10.282%" title="M035"></i><i style="left:17.389%" title="M416"></i><i style="left:17.625%" title="M173"></i><i style="left:17.762%" title="M108"></i><i style="left:17.910%" title="M044"></i><i style="left:18.035%" title="M266"></i><i style="left:23.688%" title="M398"></i><i style="left:24.093%" title="M082"></i><i style="left:24.368%" title="M104"></i><i style="left:24.660%" title="M201"></i><i style="left:24.787%" title="M404"></i></div></div>
+      <div class="lane"><span>TERRASAR-X</span><div><i style="left:0.718%" title="M012"></i><i style="left:0.875%" title="M208"></i><i style="left:3.000%" title="M406"></i><i style="left:3.306%" title="M293"></i><i style="left:3.470%" title="M375"></i><i style="left:3.701%" title="M182"></i><i style="left:4.516%" title="M369"></i><i style="left:5.958%" title="M033"></i><i style="left:6.285%" title="M439"></i><i style="left:6.861%" title="M331"></i><i style="left:13.764%" title="M194"></i><i style="left:13.887%" title="M340"></i><i style="left:13.958%" title="M437"></i><i style="left:14.963%" title="M260"></i><i style="left:15.012%" title="M457"></i><i style="left:15.132%" title="M385"></i><i style="left:17.095%" title="M469"></i><i style="left:17.637%" title="M081"></i><i style="left:23.356%" title="M349"></i></div></div>
+      <div class="lane"><span>SKYSAT-C9</span><div><i style="left:0.155%" title="M435"></i><i style="left:0.447%" title="M074"></i><i style="left:0.903%" title="M294"></i><i style="left:1.037%" title="M334"></i><i style="left:1.185%" title="M211"></i><i style="left:1.426%" title="M430"></i><i style="left:1.586%" title="M174"></i><i style="left:1.750%" title="M352"></i><i style="left:2.287%" title="M120"></i><i style="left:4.141%" title="M150"></i><i style="left:13.370%" title="M007"></i><i style="left:13.736%" title="M287"></i><i style="left:13.787%" title="M414"></i><i style="left:15.132%" title="M094"></i><i style="left:15.245%" title="M167"></i><i style="left:15.757%" title="M114"></i><i style="left:17.229%" title="M371"></i></div></div>
       <div class="axis"><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>00:00</span></div>
     </div>
   </section>
@@ -91,60 +92,60 @@
     <div class="reading-view" id="scores">
       <div>
         <h3>How do the schedules compare?</h3>
-        <p>In this run, simulated annealing completed 81 more requests than the profit-first greedy solver. Greedy ran faster, spread the workload more evenly and achieved a lower delay score.</p>
-        <p class="note">One archived run per solver on the 20-satellite demo. Highlighted values are better for this run. Open a metric to see why.</p>
-        <div class="links"><a href="metrics_viewer.html?scenario_name=Scenario_S1_Sats20_M500_T0.5d_dist0&amp;runlog=runlog_batch_20260427_191631.txt">All recorded runs</a><a href="runlog_batch_20260427_191631.txt">Run log</a></div>
+        <p>On the 500-request instance, simulated annealing completed all 500 requests and achieved a lower delay score. The profit-first greedy solver completed 317 requests in about seven seconds.</p>
+        <p class="note">Each column shows one profit-oriented run. Highlighted values indicate better performance on that metric.</p>
+        <div class="links"><a href="explorer/index.html#compare">Compare all 20 plans</a><a href="explorer/index.html#difficulty">Compare both instances</a></div>
       </div>
       <div class="reading-list scores">
         <div class="reading-head"><span>Metric</span><span>Greedy-TP</span><span>SA-TP</span></div>
           <details class="reading">
-            <summary><span class="measure"><b>TP</b><span>Task profit</span></span><span class="reading-value">2,568</span><strong class="reading-value">2,833</strong></summary>
+            <summary><span class="measure"><b>TP</b><span>Task profit</span></span><span class="reading-value">2,161</span><strong class="reading-value">2,865</strong></summary>
             <p><strong>Higher is better.</strong> The sum of the priorities of completed requests. Two schedules can complete the same number of requests yet earn different profits.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>TCR</b><span>Task completion rate</span></span><span class="reading-value">82.4%</span><strong class="reading-value">98.6%</strong></summary>
-            <p><strong>Higher is better.</strong> Completed requests divided by all requests. Greedy-TP completed 412 of 500 requests, while SA-TP completed 493.</p>
+            <summary><span class="measure"><b>TCR</b><span>Task completion rate</span></span><span class="reading-value">63.4%</span><strong class="reading-value">100.0%</strong></summary>
+            <p><strong>Higher is better.</strong> Completed requests divided by all requests. Greedy-TP completed 317 of 500 requests, while SA-TP completed 500.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>BD</b><span>Balance degree</span></span><strong class="reading-value">0.729</strong><span class="reading-value">0.623</span></summary>
+            <summary><span class="measure"><b>BD</b><span>Balance degree</span></span><strong class="reading-value">0.94595</strong><span class="reading-value">0.94591</span></summary>
             <p><strong>Higher is better.</strong> This implementation compares each satellite’s scheduled observation time with the fleet average. A value of 1 indicates equal workloads. Read this alongside completion rate.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>TM</b><span>Timeliness</span></span><strong class="reading-value">0.423</strong><span class="reading-value">0.525</span></summary>
+            <summary><span class="measure"><b>TM</b><span>Timeliness</span></span><span class="reading-value">0.431</span><strong class="reading-value">0.166</strong></summary>
             <p><strong>Lower is better.</strong> The average delay from the start of the planning horizon, expressed as a fraction of that horizon. An unserved request contributes a delay of 1.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>RT</b><span>Runtime</span></span><strong class="reading-value">11.112 s</strong><span class="reading-value">86.317 s</span></summary>
-            <p><strong>Lower is better.</strong> Elapsed scheduling time in the archived run. Compare times on the same hardware and with the same search budget.</p>
+            <summary><span class="measure"><b>RT</b><span>Runtime</span></span><strong class="reading-value">6.914 s</strong><span class="reading-value">46.565 s</span></summary>
+            <p><strong>Lower is better.</strong> Elapsed scheduling time in this run. Compare times on the same hardware and with the same search budget.</p>
           </details>
       </div>
     </div>
     <div class="reading-view" id="tasks">
       <div>
         <h3>How much choice does each task have?</h3>
-        <p>The 4,035 access windows allow 558,639 candidate placements at one-second intervals. Yet three of the 500 requests have no feasible placement. An average alone hides this difference.</p>
+        <p>The 7,575 access windows provide 1,685,768 candidate placements at one-second intervals. Each request has more than two feasible placements.</p>
         <p class="note">Task flexibility and satellite congestion describe the instance before scheduling. Open a row for its definition.</p>
       </div>
       <div class="reading-list">
         <div class="reading-head"><span>Task descriptor</span><span>Demo value</span></div>
           <details class="reading">
-            <summary><span class="measure"><b>Γ<sub>ao</sub></b><span>Available opportunities</span></span><span class="reading-value">1,117.28</span></summary>
+            <summary><span class="measure"><b>Γ<sub>ao</sub></b><span>Available opportunities</span></span><span class="reading-value">3,371.54</span></summary>
             <p>Mean number of feasible observation placements per request. Several start times can belong to the same access window.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Γ<sub>oc</sub></b><span>Opportunity-constrained tasks</span></span><span class="reading-value">0.6%</span></summary>
+            <summary><span class="measure"><b>Γ<sub>oc</sub></b><span>Opportunity-constrained tasks</span></span><span class="reading-value">0.00%</span></summary>
             <p>Share of requests with at most two feasible placements, including those with none.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Γ<sub>ti</sub></b><span>Task interference</span></span><span class="reading-value">3.08%</span></summary>
+            <summary><span class="measure"><b>Γ<sub>ti</sub></b><span>Task interference</span></span><span class="reading-value">4.23%</span></summary>
             <p>Share of all request pairs with at least one conflict. Overlapping observations and insufficient time to change attitude can both cause conflicts.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Γ<sub>at</sub></b><span>Pairwise conflict severity</span></span><span class="reading-value">0.277%</span></summary>
+            <summary><span class="measure"><b>Γ<sub>at</sub></b><span>Pairwise conflict severity</span></span><span class="reading-value">0.214%</span></summary>
             <p>For each pair of tasks that can compete, divide the conflicting placement pairs by the comparable pairs. This is the mean of those ratios.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Γ<sub>te</sub></b><span>Task elasticity</span></span><span class="reading-value">54.28</span></summary>
+            <summary><span class="measure"><b>Γ<sub>te</sub></b><span>Task elasticity</span></span><span class="reading-value">178.44</span></summary>
             <p>For each request, multiply the number of satellites that can observe it by the number of available windows. The average reflects flexibility across satellites and time.</p>
           </details>
       </div>
@@ -152,38 +153,38 @@
     <div class="reading-view" id="satellites">
       <div>
         <h3>Where do requests compete?</h3>
-        <p>Conflicts affect 16 of the 20 satellites and occupy 18.38% of their combined timelines. The first figure measures how widely conflicts spread. The second measures how long they last.</p>
+        <p>All 20 satellites experience conflicts in both instances. The share of satellite time affected rises from 22.79% with 200 requests to 55.57% with 500 requests.</p>
         <p class="note">Conflicts arise when observations overlap or when the gap between them is too short for the satellite to turn.</p>
       </div>
       <div class="reading-list">
         <div class="reading-head"><span>Satellite descriptor</span><span>Demo value</span></div>
           <details class="reading">
-            <summary><span class="measure"><b>Λ<sub>oc</sub></b><span>Observation contention</span></span><span class="reading-value">0.690</span></summary>
+            <summary><span class="measure"><b>Λ<sub>oc</sub></b><span>Observation contention</span></span><span class="reading-value">1.313</span></summary>
             <p>Time-weighted overlap between pairs of tasks, normalised by satellite timeline exposure. Several tasks competing at once contribute several pairs.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Λ<sub>cs</sub></b><span>Satellites with conflicts</span></span><span class="reading-value">80.0%</span></summary>
+            <summary><span class="measure"><b>Λ<sub>cs</sub></b><span>Satellites with conflicts</span></span><span class="reading-value">100.00%</span></summary>
             <p>Share of satellites with at least one conflict during the planning horizon. This measures how widely conflicts are spread.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Λ<sub>to</sub></b><span>Timeline overload</span></span><span class="reading-value">18.38%</span></summary>
+            <summary><span class="measure"><b>Λ<sub>to</sub></b><span>Timeline overload</span></span><span class="reading-value">55.57%</span></summary>
             <p>Share of the combined satellite timelines occupied by conflicts. Even if many satellites are affected, each conflict may be brief.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Λ<sub>ac</sub></b><span>Tasks per conflict</span></span><span class="reading-value">4.16</span></summary>
+            <summary><span class="measure"><b>Λ<sub>ac</sub></b><span>Tasks per conflict</span></span><span class="reading-value">3.99</span></summary>
             <p>Mean number of competing tasks on a satellite at a time step with a conflict.</p>
           </details>
           <details class="reading">
-            <summary><span class="measure"><b>Λ<sub>ed</sub></b><span>Excess demand</span></span><span class="reading-value">0.210</span></summary>
+            <summary><span class="measure"><b>Λ<sub>ed</sub></b><span>Excess demand</span></span><span class="reading-value">18.71%</span></summary>
             <p>Time-weighted demand above one task during conflict periods, measured relative to the peak excess demand.</p>
           </details>
       </div>
     </div>
     <details class="guide reproduce">
       <summary>How to measure scenario difficulty</summary>
-      <p>The ten descriptors characterise task flexibility and satellite congestion separately. The values here refer to one instance. For a scenario, average each descriptor over its ten instances.</p>
-      <p>Run the analysis from the repository root with the default one-second grid. The pairwise comparisons can take several minutes. The detailed report and workbook are written to <code>output/</code>.</p>
-      <code id="analyse-command">python -c "from Characterisation.analyze_combined_conflict import main_analyze; main_analyze('docs/Scenario_S1_Sats20_M500_T0.5d_dist0.json')"</code>
+      <p>The ten descriptors characterise task flexibility and satellite congestion separately. The values above describe the 500-request instance. For a scenario, average each descriptor over its ten instances.</p>
+      <p>To analyse your own instance, replace the example path below and run the command from the repository root. The pairwise comparisons can take several minutes. The detailed report and workbook are written to <code>output/</code>.</p>
+      <code id="analyse-command">python -c "from Characterisation.analyze_combined_conflict import main_analyze; main_analyze('output/Scenario_Example.json')"</code>
       <button class="copy" data-copy="analyse-command">Copy analysis command</button>
     </details>
   </section>
@@ -348,7 +349,7 @@
       </div>
       <div class="fields">
         <label>Scenario directory
-          <select id="source"><option value="docs">Demo · 20 satellites</option><option value="output">Local · output/</option></select>
+          <select id="source"><option value="docs">Archived JSON · 20 satellites</option><option value="output">Local · output/</option></select>
         </label>
         <label>Cloud obstruction
           <select id="cloud"><option value="0">Off</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option></select>
@@ -359,25 +360,27 @@
         <div class="label"><span id="variant">ALNS-TP</span><button class="copy" data-copy="command">Copy command</button></div>
         <code id="command" aria-live="polite">python main_scheduler.py --scenario_dir docs --algos alns --weights 1 0 0 0 --workers_other 1</code>
       </div>
-      <p class="note">Run from the repository root after <a href="https://github.com/Ethan19YQ/EOS-Bench#readme">installation</a>. Plans and run logs are saved under <code>output/schedules/</code>.</p>
+      <p class="note">Run from the repository root after <a href="https://github.com/Ethan19YQ/EOS-Bench#readme">installation</a>. The archived JSON uses the original windows. The interactive demo uses recalculated UTC windows. Plans and run logs are saved under <code>output/schedules/</code>.</p>
     </div>
   </section>
   <section class="wrap split" id="cite">
     <div>
       <div class="eyebrow">Research</div>
       <h2>Cite EOS-Bench</h2>
-      <p class="paper-title">EOS-Bench: A Comprehensive Benchmark for Earth Observation Satellite Scheduling</p>
-      <p>Qian Yin et al.<br>Accepted for publication in <em>Progress in Aerospace Sciences</em>.</p>
+      <p class="paper-title">EOS-Bench: A comprehensive benchmark for Earth observation satellite scheduling</p>
+      <p>Qian Yin et al. (2027).<br><em>Progress in Aerospace Sciences</em>, 168, 101273.</p>
+      <p class="note">DOI: <a href="https://doi.org/10.1016/j.paerosci.2026.101273">10.1016/j.paerosci.2026.101273</a></p>
       <p class="note">Preprint: <a href="https://arxiv.org/abs/2604.25782">arXiv:2604.25782</a> (2026)</p>
-      <details class="guide"><summary>Show preprint BibTeX</summary><pre id="bib">@misc{yin2026eosbench,
-  title={{EOS-Bench}: A Comprehensive Benchmark for Earth Observation Satellite Scheduling},
+      <details class="guide"><summary>Show BibTeX</summary><pre id="bib">@article{YIN2027101273,
+  title={{EOS-Bench}: A comprehensive benchmark for {Earth} observation satellite scheduling},
   author={Qian Yin and Jiaxing Li and Jiaqi Cheng and Qizhang Luo and Annalisa Riccardi and Abhijit Chatterjee and Rafael Vazquez and Carlo Novara and Michalis Mavrovouniotis and Ponnuthurai Nagaratnam Suganthan and Shengzhou Bai and Xiaoxuan Hu and Lining Xing and Ming Xu and Shuang Li and Zixuan Zheng and Xin Shen and Xiaoyu Chen and Yi Gu and Yanjie Song and Witold Pedrycz and Evan L. Kramer and Laio Oriel Seman and Cletah Shoko and Guohua Wu and Xinwei Wang},
-  year={2026},
-  eprint={2604.25782},
-  archivePrefix={arXiv},
-  primaryClass={cs.NI},
-  note={Accepted for publication in Progress in Aerospace Sciences},
-  url={https://arxiv.org/abs/2604.25782}
+  journal={Progress in Aerospace Sciences},
+  volume={168},
+  pages={101273},
+  year={2027},
+  issn={0376-0421},
+  doi={10.1016/j.paerosci.2026.101273},
+  url={https://www.sciencedirect.com/science/article/pii/S0376042126000990}
 }</pre><button class="copy" data-copy="bib">Copy BibTeX</button></details>
     </div>
     <div id="cited-by">
